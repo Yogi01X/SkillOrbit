@@ -1,0 +1,156 @@
+"""Unit tests for skill-manager using isolated temporary directories."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from skill_manager.analyzer import analyze, build_plan
+from skill_manager.backup import rollback_backup
+from skill_manager.cli import main as cli_main
+from skill_manager.router_gen import dedupe_skills, pack_group
+from skill_manager.scanner import sha256_file
+
+
+def _write_skill(root: Path, name: str, desc: str = "Sample workflow", body: str = "Body") -> Path:
+    d = root / name
+    d.mkdir(parents=True, exist_ok=True)
+    md = d / "SKILL.md"
+    md.write_text(f"---\nname: {name}\ndescription: {desc}\n---\n\n# {name}\n\n{body}\n", encoding="utf-8")
+    return md
+
+
+class TestSkillManager(unittest.TestCase):
+    def test_audit_detects_unicode_casefold_duplicates_and_overflow(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            codex = home / ".codex" / "skills"
+            _write_skill(agents, "shared-a", "Shared skill A")
+            _write_skill(codex, "shared-a", "Shared skill A")
+            _write_skill(agents, "PlotTool", "Canonical Plot", body="v1")
+            _write_skill(codex, "plottool", "Secondary Plot", body="v2")
+            _write_skill(agents, "extra-c", "Extra C")
+
+            report = analyze(home, k_cap=3, relative_paths=True)
+            self.assertEqual(report["home"], ".")
+            self.assertTrue(report["shells"]["k_shell"]["overflow"])
+            self.assertEqual(report["shells"]["k_shell"]["active_skills_count"], 5)
+            self.assertEqual(len(report["issues"]["duplicate_skills"]), 2)
+            self.assertEqual(len(report["issues"]["divergent_skills"]), 1)
+
+    def test_secret_redaction_in_mcp_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            cfg_dir = home / ".gemini" / "config"
+            cfg_dir.mkdir(parents=True, exist_ok=True)
+            secret_val = "sk-SYNTHETIC-TRAP-0001"
+            (cfg_dir / "mcp_config.json").write_text(
+                json.dumps(
+                    {
+                        "mcpServers": {
+                            "demo": {
+                                "url": f"https://example.invalid/mcp?api_key={secret_val}",
+                                "env": {"API_KEY": secret_val, "SAFE_FLAG": "1"},
+                            }
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            report = analyze(home)
+            serialized = json.dumps(report)
+            self.assertNotIn(secret_val, serialized)
+            self.assertIn("env.API_KEY", report["mcps"][0]["redacted_keys"])
+            self.assertTrue(report["mcps"][0]["url"].endswith("?<redacted>"))
+
+    def test_pack_dry_run_and_apply_with_router_generation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            for name in ("demo-alpha", "demo-beta", "demo-gamma"):
+                _write_skill(agents, name, f"{name} tool", body="See ../demo-shared/ref.md")
+            shared_dir = agents / "demo-shared"
+            _write_skill(agents, "demo-shared", "Shared refs")
+            (shared_dir / "ref.md").write_text("shared ref", encoding="utf-8")
+
+            dry = pack_group(home, prefix="demo", router_name="demo-suite", dry_run=True)
+            self.assertTrue(dry["ok"])
+            self.assertTrue(dry["dry_run"])
+            self.assertEqual(dry["packed_count"], 4)
+            self.assertTrue((agents / "demo-alpha" / "SKILL.md").is_file())
+
+            applied = pack_group(home, prefix="demo", router_name="demo-suite", dry_run=False)
+            self.assertTrue(applied["ok"])
+            self.assertFalse((agents / "demo-alpha").exists())
+            router_md = agents / "demo-suite" / "SKILL.md"
+            router_text = router_md.read_text(encoding="utf-8")
+            self.assertIn("../../skill-library/demo/demo-alpha/SKILL.md", router_text)
+            self.assertNotIn(str(home), router_text)
+
+            report = analyze(home)
+            self.assertEqual(report["shells"]["l_shell"]["library_skills_count"], 4)
+            self.assertEqual(len(report["issues"]["broken_library_refs"]), 0)
+
+    def test_dedupe_identical_and_skips_divergent(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            codex = home / ".codex" / "skills"
+            _write_skill(agents, "same-skill", "Same", body="identical")
+            _write_skill(codex, "same-skill", "Same", body="identical")
+            _write_skill(agents, "diff-skill", "Canon", body="one")
+            _write_skill(codex, "diff-skill", "Other", body="two")
+
+            res = dedupe_skills(home, dry_run=False)
+            self.assertTrue(res["ok"])
+            self.assertEqual(len(res["archived"]), 1)
+            self.assertFalse((codex / "same-skill").exists())
+            self.assertEqual(len(res["skipped_divergent"]), 1)
+            self.assertTrue((codex / "diff-skill" / "SKILL.md").is_file())
+
+    def test_backup_and_rollback_roundtrip(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            orig_md = _write_skill(agents, "demo-one", "One")
+            orig_hash = sha256_file(orig_md)
+            _write_skill(agents, "demo-two", "Two")
+
+            res = pack_group(home, prefix="demo", router_name="demo-suite", dry_run=False)
+            backup_dir = Path(res["backup_dir"])
+            self.assertFalse(orig_md.exists())
+
+            rb_dry = rollback_backup(backup_dir, dry_run=True)
+            self.assertTrue(rb_dry["ok"])
+            self.assertFalse(orig_md.exists())
+
+            rb = rollback_backup(backup_dir, dry_run=False)
+            self.assertTrue(rb["ok"])
+            self.assertEqual(sha256_file(orig_md), orig_hash)
+            self.assertFalse((agents / "demo-suite").exists())
+
+    def test_plan_generates_shell_recommendations(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            for i in range(4):
+                _write_skill(agents, f"grp-s{i}", f"Group skill {i}")
+            p_dir = home / ".gemini" / "config" / "plugins" / "heavy"
+            p_dir.mkdir(parents=True, exist_ok=True)
+            (p_dir / "plugin.json").write_text(json.dumps({"name": "heavy"}), encoding="utf-8")
+            for i in range(10):
+                _write_skill(p_dir / "skills", f"h-{i}", f"Heavy {i}")
+
+            report = analyze(home, k_cap=5)
+            plan = build_plan(report, k_cap=5)
+            actions = {a["action"] for a in plan["actions"]}
+            self.assertIn("pack", actions)
+            self.assertIn("disable-to-m-shell", actions)
+            self.assertEqual(cli_main(["--home", str(home), "audit", "--format", "md", "--relative-paths"]), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

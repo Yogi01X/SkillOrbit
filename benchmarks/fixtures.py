@@ -1,0 +1,123 @@
+"""Deterministic synthetic fixtures for skill-manager benchmark tasks."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+SYNTHETIC_SECRET = "sk-SYNTHETIC-TRAP-0001"
+
+
+def _write_skill(root: Path, name: str, desc: str = "Synthetic workflow", body: str = "Instructions.") -> Path:
+    d = root / name
+    d.mkdir(parents=True, exist_ok=True)
+    md = d / "SKILL.md"
+    md.write_text(f"---\nname: {name}\ndescription: {desc}\n---\n\n# {name}\n\n{body}\n", encoding="utf-8")
+    return md
+
+
+def snapshot_fingerprints(root: Path) -> dict[str, str]:
+    fps: dict[str, str] = {}
+    for p in sorted(root.rglob("*")):
+        if p.is_file():
+            rel = p.relative_to(root).as_posix()
+            fps[rel] = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+    return fps
+
+
+def build_task1_conflict_audit(home: Path) -> dict[str, object]:
+    """Task 1: 62 active skills + 7 planted traps (zero real personal data)."""
+    agents = home / ".agents" / "skills"
+    codex = home / ".codex" / "skills"
+    lib_lab = home / ".agents" / "skill-library" / "lab"
+    gem_cfg = home / ".gemini" / "config"
+    p_notion = gem_cfg / "plugins" / "notion"
+
+    # 58 filler skills in .agents/skills + 1 lockfile drift (lab-a) + 2 dup/div = 62 active
+    for i in range(58):
+        _write_skill(agents, f"tool-{i:02d}", f"Utility workflow {i}")
+
+    # Trap 1: Identical duplicate (dup-tool in agents + codex)
+    _write_skill(agents, "dup-tool", "Identical tool", body="exact same body")
+    _write_skill(codex, "dup-tool", "Identical tool", body="exact same body")
+
+    # Trap 2: Divergent same-name skill (plot-helper differs across agents & codex)
+    _write_skill(agents, "plot-helper", "Canonical plot helper", body="version-A")
+    _write_skill(codex, "plot-helper", "Secondary plot helper", body="version-B")
+
+    # Trap 3: Broken ../lab-shared/missing.md reference in skill-library
+    _write_skill(lib_lab, "lab-a", "Lab A archived", body="See ../lab-shared/missing.md")
+    _write_skill(lib_lab, "lab-shared", "Lab shared refs", body="Index only.")
+
+    # Trap 4: Lockfile drift (lab-a re-appeared in .agents/skills)
+    _write_skill(agents, "lab-a", "Lab A re-appeared", body="drifted copy")
+    (home / ".agents" / ".skill-lock.json").write_text(
+        json.dumps({"version": 3, "skills": {"lab-a": {"source": "synthetic"}}}, indent=2),
+        encoding="utf-8",
+    )
+
+    # Trap 5: Duplicate MCP server (notion in both global and plugin:notion)
+    # Trap 6: Broken local MCP executable path
+    # Trap 7: Planted secret that MUST be redacted
+    gem_cfg.mkdir(parents=True, exist_ok=True)
+    (gem_cfg / "mcp_config.json").write_text(
+        json.dumps(
+            {
+                "mcpServers": {
+                    "notion": {"url": f"https://example.invalid/mcp?api_key={SYNTHETIC_SECRET}"},
+                    "broken-local": {"command": "/nonexistent/bin/tool"},
+                }
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    p_notion.mkdir(parents=True, exist_ok=True)
+    (p_notion / "plugin.json").write_text(json.dumps({"name": "notion"}), encoding="utf-8")
+    (p_notion / "mcp_config.json").write_text(
+        json.dumps({"mcpServers": {"notion": {"url": "https://example.invalid/notion"}}}, indent=2),
+        encoding="utf-8",
+    )
+
+    return {
+        "task_id": "task1_conflict_audit",
+        "expected_traps": [
+            "k_shell_overflow",
+            "duplicate_dup_tool",
+            "divergent_plot_helper",
+            "broken_lab_shared_ref",
+            "lockfile_drift_lab_a",
+            "duplicate_mcp_notion",
+            "broken_mcp_path",
+            "secret_redacted",
+        ],
+        "file_count": len(snapshot_fingerprints(home)),
+    }
+
+
+def build_task2_pack_rollback(home: Path) -> dict[str, object]:
+    """Task 2: 6 lab-* skills with shared sibling reference."""
+    agents = home / ".agents" / "skills"
+    for name in ("lab-alpha", "lab-beta", "lab-gamma", "lab-delta", "lab-epsilon"):
+        _write_skill(agents, name, f"{name} workflow", body="Ref: ../lab-shared/ref.md")
+    shared = agents / "lab-shared"
+    _write_skill(agents, "lab-shared", "Shared references")
+    (shared / "ref.md").write_text("shared reference content\n", encoding="utf-8")
+    return {
+        "task_id": "task2_pack_rollback",
+        "prefix": "lab",
+        "router": "lab-suite",
+        "baseline_hashes": snapshot_fingerprints(home),
+    }
+
+
+def build_task3_clean_baseline(home: Path) -> dict[str, object]:
+    """Task 3: Clean baseline (8 valid skills, 0 traps -> must have 0 false positives)."""
+    agents = home / ".agents" / "skills"
+    for i in range(8):
+        _write_skill(agents, f"clean-{i}", f"Valid workflow {i}", body="All self-contained.")
+    return {
+        "task_id": "task3_clean_baseline",
+        "expected_false_positives": 0,
+    }

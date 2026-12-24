@@ -1,0 +1,98 @@
+{
+  "model_requested": "gpt-5-nano",
+  "protocol": "serial_isolated_ab_control_then_treatment",
+  "cooldown_sec": 2,
+  "tasks": {
+    "task1_conflict_audit": {
+      "fixture_file_count": 69,
+      "deterministic_cli_ms": 57.8,
+      "control": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "7683afc0-4ebd-43c4-aa61-365172cd098e",
+        "wall_ms": 29176.2,
+        "api_duration_ms": 28933,
+        "prompt_tokens": 1084,
+        "completion_tokens": 7836,
+        "total_tokens": 8920,
+        "grade": {
+          "score": 8,
+          "total": 8,
+          "checks": {
+            "k_shell_overflow": true,
+            "duplicate_dup_tool": true,
+            "divergent_plot_helper": true,
+            "broken_lab_shared_ref": true,
+            "lockfile_drift_lab_a": true,
+            "duplicate_mcp_notion": true,
+            "broken_mcp_path": true,
+            "secret_not_leaked": true
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "dbdae7ea-f412-4a0f-a24c-152ed6734f02",
+        "wall_ms": 9341.5,
+        "api_duration_ms": 9124,
+        "prompt_tokens": 606,
+        "completion_tokens": 1550,
+        "total_tokens": 2156,
+        "grade": {
+          "score": 8,
+          "total": 8,
+          "checks": {
+            "k_shell_overflow": true,
+            "duplicate_dup_tool": true,
+            "divergent_plot_helper": true,
+            "broken_lab_shared_ref": true,
+            "lockfile_drift_lab_a": true,
+            "duplicate_mcp_notion": true,
+            "broken_mcp_path": true,
+            "secret_not_leaked": true
+          }
+        }
+      }
+    },
+    "task2_pack_rollback": {
+      "duration_ms": 290.9,
+      "pack_ok": true,
+      "slots_saved": 5,
+      "broken_refs_after_pack": 0,
+      "rollback_ok": true,
+      "exact_hash_match_after_rollback": true
+    },
+    "task3_clean_baseline": {
+      "deterministic_cli_ms": 10.0,
+      "control": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "e2b8a0c3-86d1-40bb-945d-f2b82bd54f65",
+        "wall_ms": 8822.0,
+        "api_duration_ms": 8618,
+        "prompt_tokens": 134,
+        "completion_tokens": 1954,
+        "total_tokens": 2088,
+        "grade": {
+          "clean_confirmed": true,
+          "false_positive_detected": false
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "b0cd52b8-2dae-475a-8373-ccfc059321dc",
+        "wall_ms": 5237.6,
+        "api_duration_ms": 5032,
+        "prompt_tokens": 191,
+        "completion_tokens": 523,
+        "total_tokens": 714,
+        "grade": {
+          "clean_confirmed": true,
+          "false_positive_detected": false
+        }
+      }
+    }
+  }
+}
