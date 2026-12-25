@@ -32,15 +32,15 @@ Aggregate across all 5 LLM-graded A/B tasks: **accuracy `20/24` (83.3%) → `24/
 | **T5: Corrupt / UTF-8 / casefold** (5 checks) | 5/5 *(false-flagged `config.json`)* · 10.0s · 3,040 tok | **5/5** · 9.5s (CLI `28.3 ms`) · **1,992 tok** | **-34.5% tok · 0 false defect** |
 | **T6: Cross-agent handoff** (4 checks) | 2/4 · 15.9s · 2,995 tok | **4/4** · 5.7s (CLI `9.9 ms`) · **1,126 tok** | **+2 · -62.4% tok · -64.2% time** |
 
-### 3-Model Matrix (`gpt-5-nano` + `deepseek-v4.1-flash-1214` + `kimi-k3.2-flash`)
+### Fair 3-Model Matrix (`max_tokens=12288`, `finish_reason=stop` on all calls)
 
-| Model | Control Accuracy | Treatment Accuracy | Total Tokens (Ctrl → Treat) |
-| :--- | :---: | :---: | :--- |
-| `chenkun/gpt-5-nano` (`bohr chat`) | 20 / 24 (83.3%) | **24 / 24 (100%)** | 23,023 → **8,464 (-63.2%)** |
-| `deepseek-v4.1-flash-1214` (Gateway, `max_tokens=2048`) | 3 / 24 *(reasoning truncated)* | **24 / 24 (100%)** | 13,128* → **7,097 (-45.9%)** |
-| `kimi-k3.2-flash` (Gateway, `max_tokens=2048`) | 5 / 24 *(reasoning truncated)* | **24 / 24 (100%)** | 12,633* → **6,028 (-52.3%)** |
+| Model | Control Accuracy | Treatment Accuracy | Total Tokens (Ctrl → Treat) | Latency (Ctrl → Treat) |
+| :--- | :---: | :---: | :--- | :--- |
+| `chenkun/gpt-5-nano` (`bohr chat`) | 20 / 24 (83.3%) | **24 / 24 (100%)** | 23,023 → **8,464 (-63.2%)** | 85.7s → **46.1s (-46.2%)** |
+| `deepseek-v4.1-flash-1214` (Gateway) | 21 / 24 (87.5%) | **24 / 24 (100%)** | 20,870 → **6,961 (-66.6%)** | 100.8s → **39.1s (-61.2%)** |
+| `kimi-k3.2-flash` (Gateway) | 20 / 24 (83.3%) | **23 / 24 (95.8%)** | 19,331 → **6,448 (-66.6%)** | 115.2s → **38.1s (-66.9%)** |
 
-*\*At `max_tokens=2048`, both DeepSeek and Kimi Control exhausted their 2,048-token budget on raw files before finishing. With `SkillOrbit`, all 3 models scored **24/24 (100%)** with zero secret leaks.*
+All 3 models hit `7/7` on Task 4 (410 files, vs `6/7` in Control) and `4/4` on Task 6 (`handoff`, vs `2/4` in Control) with zero secret leaks.
 
 ## Quick Start
 

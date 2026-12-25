@@ -46,7 +46,7 @@ def _sanitize_excerpt(text: str, limit: int = 600) -> str:
 GATEWAY_BASE = "https://open.bohrium.com/openapi/model-gateway/v1"
 
 
-def call_gateway_chat(prompt: str, model: str, max_tokens: int = 2048) -> dict[str, Any]:
+def call_gateway_chat(prompt: str, model: str, max_tokens: int = 12288) -> dict[str, Any]:
     """Call Bohrium OpenAI-compatible Model Gateway using stdlib urllib (never logs key)."""
     key = os.environ.get("BOHRIUM_API_KEY", "").strip()
     if not key:
@@ -70,7 +70,7 @@ def call_gateway_chat(prompt: str, model: str, max_tokens: int = 2048) -> dict[s
     )
     t0 = time.perf_counter()
     try:
-        with urllib.request.urlopen(req, timeout=90) as resp:
+        with urllib.request.urlopen(req, timeout=120) as resp:
             wall_ms = round((time.perf_counter() - t0) * 1000, 1)
             data = json.loads(resp.read().decode("utf-8", errors="replace"))
             choice = (data.get("choices") or [{}])[0]
@@ -80,6 +80,8 @@ def call_gateway_chat(prompt: str, model: str, max_tokens: int = 2048) -> dict[s
                 "ok": True,
                 "model": data.get("model", model),
                 "request_id": data.get("id", ""),
+                "finish_reason": choice.get("finish_reason", ""),
+                "max_tokens": max_tokens,
                 "wall_ms": wall_ms,
                 "api_duration_ms": wall_ms,
                 "prompt_tokens": usage.get("prompt_tokens", 0),
