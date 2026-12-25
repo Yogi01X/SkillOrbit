@@ -1,7 +1,7 @@
-# Submission Summary（提交说明 — `v0.4.0`）
+# Submission Summary（提交说明 — `SkillOrbit v0.5.0`）
 
-- **GitHub 仓库：** https://github.com/Yogi01X/skill-manager
-- **在线主页：** https://yogi01x.github.io/skill-manager/
+- **GitHub 仓库：** https://github.com/Yogi01X/SkillOrbit
+- **在线主页：** https://yogi01x.github.io/SkillOrbit/
 
 ## 1. 好任务
 
@@ -15,8 +15,8 @@
 
 ## 2. 好作品
 
-- 根目录含 `SKILL.md`、`LICENSE`、`pyproject.toml`；Python 3.11+ 纯标准库零依赖；CLI 为 `skill-manager` / `skillmgr`。
-- `v0.4.0` 修复了 `compact_audit_payload` 中 `k_shell_overflow` 未镜像进 `issues` 的问题，使轻模型也能完整汇报所有缺陷；新增专业可视化 GitHub Pages（`docs/index.html` + 两张 SVG 图）。
+- 根目录含 `SKILL.md`、`LICENSE`、`pyproject.toml`；Python 3.11+ 纯标准库零依赖；CLI 为 `skillorbit`（兼容别名 `skillmgr`）。
+- `v0.5.0` 正式更名为 **`SkillOrbit`** 并新增 **`skillorbit handoff`** 跨智能体交接命令，形成 **`Audit → Plan → Pack/Dedupe → Handoff → Rollback`** 完整闭环。
 
 ## 3. 好效果与遗憾
 

@@ -10,9 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from skill_manager.analyzer import analyze  # noqa: E402
-from skill_manager.backup import rollback_backup  # noqa: E402
-from skill_manager.router_gen import dedupe_skills, pack_group  # noqa: E402
+from skillorbit.analyzer import analyze  # noqa: E402
+from skillorbit.backup import rollback_backup  # noqa: E402
+from skillorbit.router_gen import dedupe_skills, pack_group  # noqa: E402
 
 
 def run_all() -> dict[str, object]:

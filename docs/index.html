@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>skill-manager — Cross-Agent Skill, Rule &amp; MCP Governance</title>
+  <title>SkillOrbit — Cross-Agent Skill, Rule &amp; MCP Governance</title>
   <meta name="description" content="Zero-dependency CLI to audit, deduplicate, pack (1->N routers), and safely roll back AI agent Skills, Rules, and MCP servers across Antigravity, Codex CLI, Claude Code, and DSH." />
   <style>
     :root {
@@ -162,13 +162,13 @@
 <body>
   <header>
     <div class="container nav">
-      <a class="brand" href="#">skill-manager</a>
+      <a class="brand" href="#">SkillOrbit</a>
       <nav class="nav-links">
         <a href="#why">Why</a>
         <a href="#architecture">Architecture</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#quickstart">Quick Start</a>
-        <a href="https://github.com/Yogi01X/skill-manager">GitHub</a>
+        <a href="https://github.com/Yogi01X/SkillOrbit">GitHub</a>
       </nav>
     </div>
   </header>
@@ -176,7 +176,7 @@
   <main class="container">
     <section class="hero" style="border-top:none;">
       <div class="badges">
-        <span class="badge">v0.4.0</span>
+        <span class="badge">v0.5.0</span>
         <span class="badge">Zero Dependencies</span>
         <span class="badge">Python 3.11+</span>
         <span class="badge">Dry-Run by Default</span>
@@ -188,9 +188,9 @@
         Audit conflicts in milliseconds, pack skill suites into 1→N on-demand routers, redact secrets, and roll back with verified SHA-256 checksums.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/Yogi01X/skill-manager">View on GitHub</a>
+        <a class="btn btn-primary" href="https://github.com/Yogi01X/SkillOrbit">View on GitHub</a>
         <a class="btn" href="#quickstart">Quick Start</a>
-        <a class="btn" href="https://github.com/Yogi01X/skill-manager/blob/main/README.zh-CN.md">中文文档</a>
+        <a class="btn" href="https://github.com/Yogi01X/SkillOrbit/blob/main/README.zh-CN.md">中文文档</a>
       </div>
 
       <div class="kpi-grid">
@@ -202,7 +202,7 @@
     </section>
 
     <section id="why">
-      <h2>Why You Need skill-manager</h2>
+      <h2>Why You Need SkillOrbit</h2>
       <p class="lead">
         Modern AI coding agents load skill metadata, rules, and MCP tool schemas into a finite initial context window.
         Installing dozens of plugins across multiple hosts silently breaks performance, recall, and safety:
@@ -229,8 +229,8 @@
           <p>Asking an LLM to read raw trees burns thousands of tokens, misses defects buried past slice caps, and can echo API keys. Deterministic JSON scans run in ~50–350 ms with secret redaction.</p>
         </div>
         <div class="card">
-          <h3>6. Fear of Breaking Your Setup</h3>
-          <p>All mutating commands (<code>pack</code>, <code>dedupe</code>, <code>rollback</code>) default to dry-run. Passing <code>--apply</code> writes timestamped SHA-256 backups before touching a single file.</p>
+          <h3>6. Auditable Cross-Agent Handoff</h3>
+          <p>After cleanup, run <code>skillorbit handoff</code> to emit a zero-secret <code>READY_FOR_REVIEW</code> report with SHA-256 checksums and a one-line rollback command for a second agent.</p>
         </div>
       </div>
     </section>
@@ -296,25 +296,26 @@
     <section id="quickstart">
       <h2>Quick Start</h2>
       <pre><code># Run directly with Python 3.11+ (zero external dependencies)
-python -m skill_manager.cli audit --format text
-python -m skill_manager.cli audit --format json --compact --relative-paths
-python -m skill_manager.cli plan --format text
+python -m skillorbit.cli audit --format text
+python -m skillorbit.cli audit --format json --compact --relative-paths
+python -m skillorbit.cli plan --format text
 
-# Or install editable as `skill-manager` / `skillmgr`
+# Or install editable as `skillorbit` (alias: `skillmgr`)
 pip install -e .
-skillmgr pack --prefix demo --router demo-suite          # dry-run preview
-skillmgr pack --prefix demo --router demo-suite --apply  # backup + pack
-skillmgr dedupe --apply                                  # archive identical copies only
-skillmgr rollback &lt;backup-dir&gt; --apply                   # SHA-256 verified restore</code></pre>
+skillorbit pack --prefix demo --router demo-suite          # dry-run preview
+skillorbit pack --prefix demo --router demo-suite --apply  # backup + pack
+skillorbit dedupe --apply                                  # archive identical copies only
+skillorbit handoff --relative-paths                        # READY_FOR_REVIEW handoff
+skillorbit rollback &lt;backup-dir&gt; --apply                   # SHA-256 verified restore</code></pre>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      MIT License · <a href="https://github.com/Yogi01X/skill-manager">GitHub Repository</a> ·
-      <a href="https://github.com/Yogi01X/skill-manager/blob/main/SKILL.md">SKILL.md</a> ·
-      <a href="https://github.com/Yogi01X/skill-manager/blob/main/SUBMISSION.md">SUBMISSION.md</a> ·
-      <a href="https://github.com/Yogi01X/skill-manager/blob/main/KNOWN-ISSUES.md">KNOWN-ISSUES.md</a>
+      MIT License · <a href="https://github.com/Yogi01X/SkillOrbit">GitHub Repository</a> ·
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/SKILL.md">SKILL.md</a> ·
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/SUBMISSION.md">SUBMISSION.md</a> ·
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/KNOWN-ISSUES.md">KNOWN-ISSUES.md</a>
     </div>
   </footer>
 </body>

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" role="img" aria-label="skill-manager v0.4.0 Control vs Treatment Benchmark">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" role="img" aria-label="SkillOrbit v0.4.0 Control vs Treatment Benchmark">
   <rect width="920" height="360" rx="18" fill="#0f172a"/>
-  <text x="460" y="38" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="20" font-weight="700">v0.4.0 Serial Isolated A/B Benchmark (chenkun/gpt-5-nano)</text>
+  <text x="460" y="38" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="20" font-weight="700">SkillOrbit · Serial Isolated A/B Benchmark (chenkun/gpt-5-nano)</text>
   <text x="460" y="60" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12.5">Exact measured values · Control (raw files, no tool) vs Treatment (skill-manager --compact)</text>
 
   <!-- Legend -->
   <rect x="330" y="76" width="14" height="14" rx="3" fill="#64748b"/>
   <text x="351" y="88" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Control (No Tool)</text>
   <rect x="478" y="76" width="14" height="14" rx="3" fill="#14b8a6"/>
-  <text x="499" y="88" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Treatment (skill-manager)</text>
+  <text x="499" y="88" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Treatment (SkillOrbit)</text>
 
   <!-- Panel 1: Total Tokens -->
   <rect x="36" y="106" width="410" height="222" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>

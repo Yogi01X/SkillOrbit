@@ -7,12 +7,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from skill_manager.analyzer import analyze, build_plan
-from skill_manager.backup import rollback_backup
-from skill_manager.cli import main as cli_main
-from skill_manager.reporters import render_audit
-from skill_manager.router_gen import dedupe_skills, pack_group
-from skill_manager.scanner import sha256_file
+from skillorbit.analyzer import analyze, build_plan
+from skillorbit.backup import rollback_backup
+from skillorbit.cli import main as cli_main
+from skillorbit.handoff import generate_handoff
+from skillorbit.reporters import render_audit
+from skillorbit.router_gen import dedupe_skills, pack_group
+from skillorbit.scanner import sha256_file
 
 
 def _write_skill(root: Path, name: str, desc: str = "Sample workflow", body: str = "Body") -> Path:
@@ -191,6 +192,22 @@ class TestSkillManager(unittest.TestCase):
             overflow_compact = json.loads(render_audit(overflow_report, fmt="json", compact=True))
             self.assertIn("k_shell_overflow", overflow_compact["issues"])
             self.assertEqual(overflow_compact["issues"]["k_shell_overflow"]["overflow_by"], 1)
+
+    def test_handoff_generates_ready_for_review_report(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            _write_skill(agents, "demo-1", "One")
+            _write_skill(agents, "demo-2", "Two")
+            res = pack_group(home, prefix="demo", router_name="demo-suite", dry_run=False)
+            self.assertTrue(res["ok"])
+
+            md = generate_handoff(home, backup_dir=Path(res["backup_dir"]), k_cap=50, relative_paths=True)
+            self.assertIn("READY_FOR_REVIEW", md)
+            self.assertIn("skillorbit rollback", md)
+            self.assertIn("demo-1", md)
+            self.assertNotIn(str(home), md)
+            self.assertEqual(cli_main(["--home", str(home), "handoff"]), 0)
 
 
 if __name__ == "__main__":

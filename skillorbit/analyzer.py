@@ -194,7 +194,7 @@ def build_plan(report: dict[str, Any], k_cap: int = 50) -> dict[str, Any]:
                     shell_transition="K -> L (with 1 router in K)",
                     target=f"{prefix}-* ({count} skills)",
                     reason=f"Saves {count - 1} K-shell slots while keeping all {count} workflows accessible on demand.",
-                    command_hint=f"skillmgr pack --prefix {prefix} --router {router_name} --apply",
+                    command_hint=f"skillorbit pack --prefix {prefix} --router {router_name} --apply",
                     details={"prefix": prefix, "router": router_name, "members": sorted(prefix_members[prefix])},
                 )
             )
@@ -213,7 +213,7 @@ def build_plan(report: dict[str, Any], k_cap: int = 50) -> dict[str, Any]:
                 shell_transition="K (duplicate) -> SSOT (~/.agents/skills)",
                 target=", ".join(d["name"] for d in identical_cross),
                 reason="Identical copies exist in both shared ~/.agents/skills and host-specific directory.",
-                command_hint="skillmgr dedupe --apply",
+                command_hint="skillorbit dedupe --apply",
                 details={"names": [d["name"] for d in identical_cross]},
             )
         )

@@ -43,7 +43,7 @@ def render_audit(report: dict[str, Any], fmt: str = "text", compact: bool = Fals
 
     if fmt == "md":
         lines = [
-            "# skill-manager Audit Report",
+            "# SkillOrbit Audit Report",
             "",
             "| Layer | Shell | Count / Size | Status |",
             "| :--- | :--- | :--- | :--- |",
@@ -65,7 +65,7 @@ def render_audit(report: dict[str, Any], fmt: str = "text", compact: bool = Fals
 
     status = f"OVERFLOW (+{ks['overflow_by']})" if ks["overflow"] else "OK"
     lines = [
-        f"=== skill-manager Audit (v{report['version']}) ===",
+        f"=== SkillOrbit Audit (v{report['version']}) ===",
         f"  Core Rules (Nucleus) : {nuc['always_on_rules_count']} always-on rules, {nuc['always_on_rules_chars']} chars",
         f"  Hot Skills (K-Shell) : {ks['active_skills_count']} / {ks['k_cap']} active skills ({ks['routers_count']} routers) [{status}]",
         f"  Warm Lib   (L-Shell) : {ls['library_skills_count']} library sub-skills, {len(ls['enabled_normal_plugins'])} normal plugins",
@@ -96,7 +96,7 @@ def render_plan(plan: dict[str, Any], fmt: str = "text", compact: bool = False) 
         return json.dumps(payload, separators=(",", ":") if compact else None, indent=None if compact else 2, ensure_ascii=False)
     if fmt == "md":
         lines = [
-            "# skill-manager Optimization Plan",
+            "# SkillOrbit Optimization Plan",
             "",
             f"- Hot active skills: **{plan['k_active_skills']} / {plan['k_cap']}**",
             f"- Recommended actions: **{plan['action_count']}**",
@@ -109,7 +109,7 @@ def render_plan(plan: dict[str, Any], fmt: str = "text", compact: bool = False) 
         return "\n".join(lines)
 
     lines = [
-        f"=== skill-manager Plan ({plan['k_active_skills']} / {plan['k_cap']} hot active skills) ===",
+        f"=== SkillOrbit Plan ({plan['k_active_skills']} / {plan['k_cap']} hot active skills) ===",
         f"Recommended actions: {plan['action_count']}",
     ]
     if not plan["actions"]:

@@ -1,28 +1,29 @@
-# skill-manager
+# SkillOrbit
 
-Zero-dependency cross-agent **Skill, Rule & MCP** auditor, deduplicator, `1 → N` router packer, and SHA-256 verified rollback CLI — for **Antigravity, Codex CLI, Claude Code, and DSH**.
+Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **Audit → Plan → Pack (`1 → N` routers) → Dedupe → Cross-Agent Handoff → SHA-256 Rollback**. Works across **Antigravity, Codex CLI, Claude Code, and DSH**.
 
-**[Live Pages Site](https://yogi01x.github.io/skill-manager/)** · [中文文档](./README.zh-CN.md) · [Submission Summary](./SUBMISSION.md) · [Evaluation Report](./docs/EVALUATION.md) · [Known Issues](./KNOWN-ISSUES.md)
+**[Live Pages Site](https://yogi01x.github.io/SkillOrbit/)** · [中文文档](./README.zh-CN.md) · [Submission Summary](./SUBMISSION.md) · [Evaluation Report](./docs/EVALUATION.md) · [Known Issues](./KNOWN-ISSUES.md)
 
 ![4-Layer Context Architecture](./docs/assets/architecture.svg)
 
-## Why You Need `skill-manager`
+## Why You Need `SkillOrbit`
 
-| Problem | What Breaks Without Governance | How `skill-manager` Solves It |
+| Problem | What Breaks Without Governance | How `SkillOrbit` Solves It |
 | :--- | :--- | :--- |
 | **Catalog budget truncation** | 150+ skills overflow the prompt index; core skills silently disappear. | Packs `prefix-*` suites into `skill-library/` behind a single `1 → N` router. |
 | **Heavy plugins starving tools** | Idle MCP suites (100+ schemas) & long rules slow turns and crowd out everyday tools. | Tracks enabled/disabled state (`plugin.json` + `config.json`) and flags Cold candidates. |
 | **Cross-host duplicates & drift** | Same-name skills diverge across `.agents/`, `.codex/`, and `.claude/`. | Normalizes via Unicode NFC + `casefold`; archives identical copies, protects divergent ones. |
 | **Broken relative refs & lockfile drift** | Reorganizing breaks `../*-shared` links; updates re-create standalone folders. | Deterministic reference validator and lockfile-drift check catch issues in milliseconds. |
 | **Costly, leaky LLM-only audits** | Raw file dumps burn thousands of tokens, miss deep traps, and can leak secrets. | Compact redacted JSON cuts tokens up to **-77.7%** with **0 secret leaks**. |
+| **Multi-agent review friction** | One agent edits configs with no verifiable trail for a second reviewer agent. | `skillorbit handoff` emits a zero-secret `READY_FOR_REVIEW` report with SHA-256 & rollback. |
 
-## Measured Results (`v0.4.0`, Serial Isolated A/B on `chenkun/gpt-5-nano`)
+## Measured Results (`v0.4.0` Benchmark, `chenkun/gpt-5-nano`)
 
-![v0.4.0 Control vs Treatment Benchmark](./docs/assets/benchmark.svg)
+![SkillOrbit Control vs Treatment Benchmark](./docs/assets/benchmark.svg)
 
 Full raw records and sanitized excerpts: [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json).
 
-| Task | Control (No Tool) | Treatment (`skill-manager --compact`) | Delta |
+| Task | Control (No Tool) | Treatment (`SkillOrbit --compact`) | Delta |
 | :--- | ---: | ---: | ---: |
 | **Task 1: Conflict Audit** (69 files, 8 checks) | 8/8 · 38,539 ms · 8,953 tokens | **8/8** · 9,488 ms (CLI: 77.5 ms) · **1,998 tokens** | **-77.7% tokens · -75.4% latency** |
 | **Task 2: Pack & Rollback** (6 `lab-*` skills) | — | 232.8 ms · 5 slots saved · 0 broken refs | **100% SHA-256 restored** |
@@ -33,19 +34,20 @@ Full raw records and sanitized excerpts: [`benchmarks/results/latest_eval.json`]
 
 ```bash
 # Run directly with Python 3.11+ (zero external dependencies)
-python -m skill_manager.cli audit --format text
-python -m skill_manager.cli audit --format json --compact --relative-paths
-python -m skill_manager.cli plan --format text
+python -m skillorbit.cli audit --format text
+python -m skillorbit.cli audit --format json --compact --relative-paths
+python -m skillorbit.cli plan --format text
+python -m skillorbit.cli handoff --relative-paths
 
-# Or install editable as `skill-manager` / `skillmgr`
+# Or install editable as `skillorbit` (alias: `skillmgr`)
 pip install -e .
-skillmgr audit --format md --relative-paths
+skillorbit audit --format md --relative-paths
 ```
 
 ## Verification Suites
 
 ```bash
-python -m unittest discover -s tests -v         # 8/8 unit tests
+python -m unittest discover -s tests -v         # 9/9 unit tests
 python benchmarks/run_boundary_tests.py         # 6/6 boundary tests
 python benchmarks/eval_runner.py                # Re-run serial A/B eval (requires bohr CLI)
 ```

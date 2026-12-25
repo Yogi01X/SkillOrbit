@@ -1,50 +1,51 @@
 ---
-name: skill-manager
+name: skillorbit
 description: >-
-  Audit, deduplicate, pack (1->N router), and safely roll back AI agent Skills, Rules, and MCP
-  configs across Antigravity, Codex CLI, Claude Code, and DSH. Zero-dependency Python 3.11+ CLI,
-  dry-run by default. 跨端 Skill/Rule/MCP 冲突体检、去重、1→N 路由收纳与一键回滚工具。
+  Universal cross-agent Skill, Rule & MCP governance CLI: Audit, Plan, Pack (1->N routers),
+  Dedupe, Cross-Agent Handoff (READY_FOR_REVIEW), and SHA-256 verified Rollback. Works across
+  Antigravity, Codex CLI, Claude Code, and DSH with zero dependencies.
+  跨端 Skill/Rule/MCP 冲突体检、分层收纳、去重、双 Agent 验收交接与一键回滚工具。
 ---
 
-# skill-manager
+# SkillOrbit
 
-Use `skill-manager` when an agent environment has too many skills (catalog budget overflow / truncation), conflicting or duplicate skills across `.agents/`, `.codex/`, and `.claude/`, duplicate MCP servers, broken `../*-shared` references, or lockfile drift.
+Use `SkillOrbit` whenever an agent environment grows slow, hits catalog truncation, has duplicate/divergent skills across `.agents/` / `.codex/` / `.claude/`, duplicates MCP servers, breaks `../*-shared` references, or needs an auditable cross-agent handoff after config cleanup.
+
+## Workflow Loop
+
+```text
+Audit (read-only) -> Plan (read-only) -> Pack / Dedupe (--apply) -> Handoff (READY_FOR_REVIEW) -> Rollback (if needed)
+```
+
+## Quick Commands (Python 3.11+, Zero External Dependencies)
+
+```bash
+# 1. Read-only health check (Core / Hot / Warm / Cold)
+python -m skillorbit.cli audit --format text
+python -m skillorbit.cli audit --format json --compact --relative-paths
+
+# 2. Non-destructive optimization plan
+python -m skillorbit.cli plan --format text
+
+# 3. Pack N prefix-* skills into Warm skill-library/<prefix>/ with 1 router (dry-run first!)
+python -m skillorbit.cli pack --prefix demo --router demo-suite
+python -m skillorbit.cli pack --prefix demo --router demo-suite --apply
+
+# 4. Archive identical host-local duplicates (dry-run first; divergent copies never auto-deleted)
+python -m skillorbit.cli dedupe
+python -m skillorbit.cli dedupe --apply
+
+# 5. Generate cross-agent READY_FOR_REVIEW handoff for a second agent (Codex / Claude Code)
+python -m skillorbit.cli handoff --relative-paths
+
+# 6. Verify SHA-256 checksums and restore any backup snapshot
+python -m skillorbit.cli rollback <backup-dir>
+python -m skillorbit.cli rollback <backup-dir> --apply
+```
 
 ## Safety Contract
 
-- **Read-only by default:** `audit` and `plan` never modify files.
-- **Dry-run by default:** `pack`, `dedupe`, and `rollback` require explicit `--apply` to write.
-- **Atomic backups:** Every `--apply` saves a timestamped snapshot with SHA-256 checksums under `<home>/.agents/backups/skillmgr-YYYYMMDD-HHMMSS/`.
-- **Divergent copies are protected:** Same-name skills with differing `SKILL.md` SHA-256 are never auto-deleted.
-- **Secret redaction:** MCP scanning uses a field allowlist and redacts `api_key`, `token`, `secret`, `cookie`, `auth`, `password`, and sensitive URL query strings.
-
-## Quick Commands
-
-Run without installing (requires Python 3.11+, zero third-party dependencies):
-
-```bash
-# 1. Read-only health check & layered shell report (Nucleus / K / L / M)
-python -m skill_manager.cli audit --format text
-python -m skill_manager.cli audit --format json --relative-paths
-
-# 2. Non-destructive optimization plan
-python -m skill_manager.cli plan --format text
-
-# 3. Pack N prefix-* skills into skill-library/<prefix>/ with 1 router (dry-run first!)
-python -m skill_manager.cli pack --prefix demo --router demo-suite
-python -m skill_manager.cli pack --prefix demo --router demo-suite --apply
-
-# 4. Archive identical host-local duplicates (dry-run first!)
-python -m skill_manager.cli dedupe
-python -m skill_manager.cli dedupe --apply
-
-# 5. Roll back a snapshot after SHA-256 verification (dry-run first!)
-python -m skill_manager.cli rollback <backup-dir>
-python -m skill_manager.cli rollback <backup-dir> --apply
-```
-
-## Optional Flags
-
-- `--home <dir>`: Inspect or operate on an isolated target directory instead of the current user home.
-- `--k-cap <N>`: Set the K-shell active-skill budget threshold (default: `50`).
-- `--relative-paths`: Emit POSIX paths relative to `--home` in reports for portable cross-platform sharing.
+- **Read-only / Dry-run by default:** `audit`, `plan`, and `handoff` never modify files; `pack`, `dedupe`, and `rollback` require `--apply`.
+- **Atomic backups:** Every `--apply` saves a timestamped SHA-256 manifest under `<home>/.agents/backups/skillorbit-YYYYMMDD-HHMMSS/`.
+- **Secret redaction:** MCP allowlist parsing redacts `api_key`, `token`, `secret`, `cookie`, `auth`, `password`, and sensitive URL query strings.
+- **No private IDE mutation:** Reads `plugins.<name>.enabled` from `~/.gemini/config/config.json` read-only and never modifies IDE state.

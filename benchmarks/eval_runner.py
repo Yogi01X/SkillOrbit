@@ -27,10 +27,10 @@ from benchmarks.fixtures import (  # noqa: E402
     build_task4_scale_400_audit,
     snapshot_fingerprints,
 )
-from skill_manager.analyzer import analyze  # noqa: E402
-from skill_manager.backup import rollback_backup  # noqa: E402
-from skill_manager.reporters import render_audit  # noqa: E402
-from skill_manager.router_gen import pack_group  # noqa: E402
+from skillorbit.analyzer import analyze  # noqa: E402
+from skillorbit.backup import rollback_backup  # noqa: E402
+from skillorbit.reporters import render_audit  # noqa: E402
+from skillorbit.router_gen import pack_group  # noqa: E402
 
 
 def _sanitize_excerpt(text: str, limit: int = 600) -> str:

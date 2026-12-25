@@ -19,10 +19,10 @@ def create_backup(home: Path, paths: list[Path], reason: str) -> Path:
     """Copy existing files/directories into a timestamped backup with SHA-256 manifest."""
     resolved_home = real_path(home)
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup_dir = _backup_root(resolved_home) / f"skillmgr-{ts}"
+    backup_dir = _backup_root(resolved_home) / f"skillorbit-{ts}"
     suffix = 1
     while backup_dir.exists():
-        backup_dir = _backup_root(resolved_home) / f"skillmgr-{ts}-{suffix}"
+        backup_dir = _backup_root(resolved_home) / f"skillorbit-{ts}-{suffix}"
         suffix += 1
     backup_dir.mkdir(parents=True, exist_ok=True)
 

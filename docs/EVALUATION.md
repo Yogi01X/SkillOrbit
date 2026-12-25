@@ -1,6 +1,6 @@
 # Evaluation Report (`v0.4.0`, Gate 2 SOP)
 
-- **Tool:** `skill-manager` `v0.4.0`
+- **Tool:** `SkillOrbit` (benchmarked as `v0.4.0`; `v0.5.0` rebrand + `handoff` command leaves audit/pack/rollback logic unchanged)
 - **Model:** `chenkun/gpt-5-nano` (via `bohr chat --output json`; other models tested on this account returned `balance: 0.00 CNY / sufficient: false`)
 - **Protocol:** Serial isolated A/B (`control` → `2s` cooldown → `treatment` with `--format json --compact` in separate temp dirs)
 - **Raw Artifact (with sanitized `prompt_preview` & `response_excerpt`):** [`benchmarks/results/latest_eval.json`](../benchmarks/results/latest_eval.json)
