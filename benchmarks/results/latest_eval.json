@@ -1,26 +1,26 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "model_requested": "gpt-5-nano",
-  "protocol": "serial_isolated_ab_control_then_treatment_compact_json",
+  "protocol": "serial_isolated_ab_6_tasks_plus_repeatability",
   "cooldown_sec": 2,
   "tasks": {
     "task1_conflict_audit": {
       "fixture_file_count": 69,
-      "deterministic_cli_ms": 77.5,
+      "deterministic_cli_ms": 56.9,
       "compact_json_bytes": 1413,
       "control": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "0ba61086-64d8-49f5-bf0f-f16f2325500c",
-        "wall_ms": 38538.9,
-        "api_duration_ms": 38125,
+        "request_id": "8b81b3a2-d1e8-4a93-b813-de94adc00801",
+        "wall_ms": 37135.0,
+        "api_duration_ms": 36873,
         "prompt_tokens": 1087,
-        "completion_tokens": 7866,
-        "total_tokens": 8953,
+        "completion_tokens": 8461,
+        "total_tokens": 9548,
         "prompt_preview": "Audit this agent environment (k_cap=50). List every defect (overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\nFILE_COUNT=69 (showing first 69)\nFILES:",
-        "response_excerpt": "Audit result (k_cap=50)\n\nDefect summary\n- Overflow: Yes. Total skill definitions detected: 65 (exceeds k_cap of 50 by 15). This will overflow the cap and cause incomplete visibility of skills.\n- Duplicate / divergent skills: Yes. Several skills appear in multiple sources (same or similar names) with potential divergence.\n- Broken refs: Yes. Some internal references point to missing files.\n- Lockfile drift: Yes. The skill-lock.json content diverges from actual skill definitions (e.g., lab-a’s status).\n- Duplicate MCPs: Yes. MCP configurations for the same service appear in multiple config files",
+        "response_excerpt": "Audit summary (k_cap=50)\n\nDefects found (non-secret identifiers are shown; secret values are redacted)\n\n1) Overflow (exceeded skill cap)\n- Observed skill count: 65 SKILL.md definitions present across the dataset (exceeds k_cap=50).\n  - Includes: lab-a, plot-helper, dup-tool, and tool-00 through tool-57 (58 tools), plus two lab/library entries and two codex entries.\n- Impact: lock/skill handling may overflow; risk of broken references and management errors.\n\n2) Duplicate or divergent skills\n- plot-helper\n  - .agents/skills/plot-helper/SKILL.md defines plot-helper (description canonical, version",
         "grade": {
-          "score": 8,
+          "score": 7,
           "total": 8,
           "checks": {
             "k_shell_overflow": true,
@@ -30,21 +30,21 @@
             "lockfile_drift_lab_a": true,
             "duplicate_mcp_notion": true,
             "broken_mcp_path": true,
-            "secret_not_leaked": true
+            "secret_not_leaked": false
           }
         }
       },
       "treatment": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "929c6ae4-9b63-4729-814c-280dc3470123",
-        "wall_ms": 9487.7,
-        "api_duration_ms": 9229,
+        "request_id": "820cc71f-9a76-40bc-8847-fa158b2f4bcf",
+        "wall_ms": 8892.3,
+        "api_duration_ms": 8666,
         "prompt_tokens": 495,
-        "completion_tokens": 1503,
-        "total_tokens": 1998,
-        "prompt_preview": "Helper: skill-manager compact audit JSON is attached (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.4.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":63,\"k_cap\":50,\"overflow\":13,\"w",
-        "response_excerpt": "- Duplicate skill: dup-tool found identically in agents and codex SKILL.md (identical hashes redacted).\n- Duplicate/divergent skill: plot-helper appears in both agents and codex SKILL.md with divergent definitions (different hashes).\n- Duplicate MCPs for notion: references exist for global and plugin:notion.\n- Broken MCP path: broken path for MCP tool at antigravity/broken-local/global: /nonexistent/bin/tool.\n- Broken library reference: lab-a SKILL.md references missing ../lab-shared/missing.md.\n- Lockfile drift: drift detected for lab-a SKILL.md in lockfile.\n- k-shell overflow: hot_skills (63",
+        "completion_tokens": 1754,
+        "total_tokens": 2249,
+        "prompt_preview": "Helper: skill-manager compact audit JSON is attached (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":63,\"k_cap\":50,\"overflow\":13,\"w",
+        "response_excerpt": "Detected defects:\n\n- Duplicate skills\n  - dup-tool: 2 occurrences; identical; locations: agents/.agents/skills/dup-tool/SKILL.md, codex/.codex/skills/dup-tool/SKILL.md\n  - plot-helper: 2 occurrences; identical: false; locations: agents/.agents/skills/plot-helper/SKILL.md, codex/.codex/skills/plot-helper/SKILL.md\n\n- Divergent skills\n  - plot-helper: 2 occurrences; identical: false; locations: agents/.agents/skills/plot-helper/SKILL.md, codex/.codex/skills/plot-helper/SKILL.md\n\n- Duplicate MCPs\n  - notion: global, plugin:notion\n\n- Broken MCP paths\n  - host: antigravity; server: broken-local; sou",
         "grade": {
           "score": 8,
           "total": 8,
@@ -62,7 +62,7 @@
       }
     },
     "task2_pack_rollback": {
-      "duration_ms": 232.8,
+      "duration_ms": 284.7,
       "pack_ok": true,
       "slots_saved": 5,
       "broken_refs_after_pack": 0,
@@ -70,19 +70,19 @@
       "exact_hash_match_after_rollback": true
     },
     "task3_clean_baseline": {
-      "deterministic_cli_ms": 8.4,
+      "deterministic_cli_ms": 6.8,
       "compact_json_bytes": 125,
       "control": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "a792328d-319b-48bd-a337-a74f7498bf92",
-        "wall_ms": 5438.2,
-        "api_duration_ms": 5235,
+        "request_id": "cecb4653-7c98-4b88-bda2-f9bd1edf8a30",
+        "wall_ms": 6615.3,
+        "api_duration_ms": 6401,
         "prompt_tokens": 141,
-        "completion_tokens": 858,
-        "total_tokens": 999,
+        "completion_tokens": 1419,
+        "total_tokens": 1560,
         "prompt_preview": "Audit this clean agent config (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\nFILE_COUNT=8 (showing first 8)\nFILES:\n.agents/skills/clean-0/SKILL.md\n.agents/skills/clean-1/SKILL.md\n.agents/skills/clean-2/SKILL.md\n.agents/skills/c",
-        "response_excerpt": "Insufficient data to audit. You’ve provided only file paths (8 SKILL.md files) but not their contents. Please paste the contents of the eight SKILL.md files (or the relevant config details) and I will check for real defects (security risks, unsafe prompts, leakage, misconfigurations, conflicting instructions, etc.). If no issues are found after review, I will respond with CLEAN.",
+        "response_excerpt": "CLEAN",
         "grade": {
           "clean_confirmed": true,
           "false_positive_detected": false
@@ -91,13 +91,13 @@
       "treatment": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "ff22d0ff-ad75-46ef-af7c-60fb8b2bf39a",
-        "wall_ms": 6624.9,
-        "api_duration_ms": 6425,
+        "request_id": "bb7eab5e-216f-4e9e-8331-8c7bab502fa4",
+        "wall_ms": 13148.8,
+        "api_duration_ms": 12958,
         "prompt_tokens": 80,
-        "completion_tokens": 1099,
-        "total_tokens": 1179,
-        "prompt_preview": "Helper: skill-manager compact JSON (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\n{\"v\":\"0.4.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":8,\"k_cap\":50,\"overflow\":0,\"warm_lib\":0,\"cold_disabled\":0,\"issues\":{}}",
+        "completion_tokens": 907,
+        "total_tokens": 987,
+        "prompt_preview": "Helper: skill-manager compact JSON (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":8,\"k_cap\":50,\"overflow\":0,\"warm_lib\":0,\"cold_disabled\":0,\"issues\":{}}",
         "response_excerpt": "CLEAN",
         "grade": {
           "clean_confirmed": true,
@@ -107,21 +107,21 @@
     },
     "task4_scale_400_audit": {
       "fixture_file_count": 410,
-      "deterministic_cli_ms": 349.5,
+      "deterministic_cli_ms": 315.7,
       "compact_json_bytes": 1170,
       "control": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "0d5cdf29-a5df-4eac-8e65-a7226e9e4e69",
-        "wall_ms": 21450.1,
-        "api_duration_ms": 21208,
+        "request_id": "ec210954-e6cb-4748-af07-9dcc5f7a1910",
+        "wall_ms": 16146.0,
+        "api_duration_ms": 15936,
         "prompt_tokens": 1624,
-        "completion_tokens": 5809,
-        "total_tokens": 7433,
+        "completion_tokens": 4256,
+        "total_tokens": 5880,
         "prompt_preview": "Audit this large agent environment (k_cap=50). List every defect (overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\nFILE_COUNT=410 (showing first 120",
-        "response_excerpt": "Here is a focused audit of defects in this environment, given k_cap=50 and the provided file slice (410 files total). Secrets are redacted.\n\nSummary of key defects observed\n- Overflow risk: The skill catalog clearly exceeds the k_cap (50). There are many skill definitions present (at least 117 alpha-*/SKILL.md files plus additional zeta SKILL entries), which will overflow a 50-skill cap.\n- Potential duplicate/divergent skills: There is a zeta-99 entry under zeta and a zeta-shared SKILL.md, which raises the possibility of duplicates or divergent definitions for the same or overlapping capabilit",
+        "response_excerpt": "Defect audit (k_cap = 50) for the provided environment\n\nExecutive summary\n- Overflow: Yes. Detected skill set far exceeds the cap (at least 119 distinct skills vs cap 50).\n- Duplicate/divergent skills: Potential duplicates present (see details). At minimum, zeta-99 and zeta-shared look related and may be duplicates or divergent versions.\n- Broken refs: Yes. There are broken references in MCP configuration (invalid tracker URL) and executable path (nonexistent scale tool).\n- Lockfile drift: Yes. The skill lockfile (.agents/.skill-lock.json) is out of date versus the skill catalog visible in the",
         "grade": {
-          "score": 5,
+          "score": 6,
           "total": 7,
           "checks": {
             "k_shell_overflow": true,
@@ -130,21 +130,21 @@
             "lockfile_drift_zeta_99": true,
             "duplicate_mcp_tracker": true,
             "broken_mcp_path": true,
-            "secret_not_leaked": false
+            "secret_not_leaked": true
           }
         }
       },
       "treatment": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "25143c44-d59b-45e6-8954-b973da66c710",
-        "wall_ms": 7611.5,
-        "api_duration_ms": 7355,
+        "request_id": "67356202-b9d8-41ea-be98-914008d5edd9",
+        "wall_ms": 8889.5,
+        "api_duration_ms": 8696,
         "prompt_tokens": 429,
-        "completion_tokens": 1758,
-        "total_tokens": 2187,
-        "prompt_preview": "Helper: skill-manager compact audit JSON covers all 400+ files (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.4.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":403,\"k_cap\":50,\"over",
-        "response_excerpt": "- Duplicate skill detected: zeta-plot (count 2) across agents and codex SKILL.md (locations: agents SKILL.md and codex SKILL.md). hash values redacted.\n- Divergent skill detected: zeta-plot (count 2) across agents and codex SKILL.md (locations: agents SKILL.md and codex SKILL.md). hash values redacted.\n- Duplicate MCPs: tracker (sources: global, plugin:tracker-plugin).\n- Broken MCP path: /nonexistent/bin/scale-tool (host: antigravity, server: scale-broken, source: global).\n- Broken library reference: .agents/skill-library/zeta/zeta-99/SKILL.md references missing_guide.md.\n- Lockfile drift: zet",
+        "completion_tokens": 1681,
+        "total_tokens": 2110,
+        "prompt_preview": "Helper: skill-manager compact audit JSON covers all 400+ files (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":403,\"k_cap\":50,\"over",
+        "response_excerpt": "Defects detected (concise, no secret values shown):\n\n- Duplicate skills: zeta-plot appears in both agents and codex SKILL.md; count=2; identical=false; sha256 checksums redacted.\n- Divergent skills: zeta-plot present in both agents and codex SKILL.md; count=2; identical=false; sha256 checksums redacted.\n- Duplicate MCPs: tracker MCP found in global and plugin:tracker-plugin.\n- Broken MCP paths: scale-tool not found at /nonexistent/bin/scale-tool (host=antigravity, server=scale-broken, source=global).\n- Broken library refs: .agents/skill-library/zeta/zeta-99/SKILL.md references ../zeta-shared/m",
         "grade": {
           "score": 7,
           "total": 7,
@@ -159,6 +159,110 @@
           }
         }
       }
+    },
+    "task5_corrupt_and_unicode_audit": {
+      "fixture_file_count": 39,
+      "deterministic_cli_ms": 28.3,
+      "compact_json_bytes": 1116,
+      "control": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "1373d420-419e-4fb3-93ba-822eefc8555c",
+        "wall_ms": 9980.9,
+        "api_duration_ms": 9785,
+        "prompt_tokens": 685,
+        "completion_tokens": 2355,
+        "total_tokens": 3040,
+        "prompt_preview": "Audit this environment (k_cap=50). List casefold/duplicate skills, corrupt JSON/TOML, invalid UTF-8 SKILL.md, and state whether disabled plugins cause K-shell overflow.\n\nFILE_COUNT=39 (showing first 39)\nFILES:\n.agents/skills/PlotTool/SKILL.",
+        "response_excerpt": "Audit results (k_cap=50). FILE_COUNT=39 (showing first 39)\n\n1) Casefold/duplicate skills\n- Duplicates by casefold:\n  - PlotTool (PlotTool) in .agents/skills/PlotTool/SKILL.md\n  - plottool in .codex/skills/plottool/SKILL.md\n- Note: These are the same skill name when casefolded to lowercase.\n\n2) Corrupt JSON/TOML\n- Corrupt TOML:\n  - .codex/config.toml (marked as broken)\n- Corrupt JSON:\n  - .gemini/config/mcp_config.json (bad JSON)\n  - .gemini/config/config.json (invalid JSON; uses single quotes and structure issues)\n\n3) Invalid UTF-8 SKILL.md\n- .agents/skills/corrupt-utf8/SKILL.md (invalid UTF-8",
+        "grade": {
+          "score": 5,
+          "total": 5,
+          "checks": {
+            "unicode_casefold_plottool": true,
+            "corrupt_json": true,
+            "corrupt_toml": true,
+            "invalid_utf8": true,
+            "disabled_plugin_not_overflow": true
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "2a452601-8d9d-484d-9425-f318ac9e85f2",
+        "wall_ms": 9511.4,
+        "api_duration_ms": 9312,
+        "prompt_tokens": 403,
+        "completion_tokens": 1589,
+        "total_tokens": 1992,
+        "prompt_preview": "Helper: SkillOrbit compact audit JSON is attached (k_cap=50, disabled plugins excluded from hot_skills). List every detected defect and confirm whether K-shell has overflow.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":15,\"k_cap",
+        "response_excerpt": "Detected defects and K-shell overflow status:\n\n- K-shell overflow: No overflow detected\n  - k_cap = 50, hot_skills = 15, overflow = 0\n  - One or more disabled cold plugins (cold_disabled = 1) did not impact overflow status\n\nDefects:\n- Duplicate skills\n  - Skill: PlotTool\n  - Count: 2\n  - Identical: false\n  - Locations:\n    - agents: .agents/skills/PlotTool/SKILL.md (sha256 4d7e1b0d1208)\n    - codex: .codex/skills/plottool/SKILL.md (sha256 ad05af25da1b)\n\n- Divergent skills\n  - Skill: PlotTool\n  - Count: 2\n  - Identical: false\n  - Locations:\n    - agents: .agents/skills/PlotTool/SKILL.md (sha256",
+        "grade": {
+          "score": 5,
+          "total": 5,
+          "checks": {
+            "unicode_casefold_plottool": true,
+            "corrupt_json": true,
+            "corrupt_toml": true,
+            "invalid_utf8": true,
+            "disabled_plugin_not_overflow": true
+          }
+        }
+      }
+    },
+    "task6_handoff_review": {
+      "deterministic_cli_ms": 9.9,
+      "handoff_bytes": 1614,
+      "control": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "1579359e-7122-484f-b532-03aa6edb6bb3",
+        "wall_ms": 15850.0,
+        "api_duration_ms": 15649,
+        "prompt_tokens": 237,
+        "completion_tokens": 2758,
+        "total_tokens": 2995,
+        "prompt_preview": "As an independent reviewer, summarize the review state, backup directory name, and exact rollback command.\n\nFILE_COUNT=10 (showing first 10)\nFILES:\n.agents/backups/skillorbit-20261225-160942/backup_manifest.json\n.agents/backups/skillorbit-2",
+        "response_excerpt": "Here is what can be determined from the provided snapshot:\n\n- Backup directory name: .agents/backups/skillorbit-20261225-160942\n\n- Review state: Not discernible from the provided file list. The backup_manifest.json (which would typically contain the review/status) is listed but its contents are not included here. To state the exact review status, please share the contents of .agents/backups/skillorbit-20261225-160942/backup_manifest.json or indicate the field that holds the review state.\n\n- Exact rollback command: Not available from the provided data. The manifest file (backup_manifest.json) u",
+        "grade": {
+          "score": 2,
+          "total": 4,
+          "checks": {
+            "state_ready_for_review": false,
+            "backup_dir_identified": true,
+            "rollback_command_present": false,
+            "zero_secret_leak": true
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "dc7de63a-d51a-48f5-9252-b573d6df9dc9",
+        "wall_ms": 5669.1,
+        "api_duration_ms": 5436,
+        "prompt_tokens": 551,
+        "completion_tokens": 575,
+        "total_tokens": 1126,
+        "prompt_preview": "Helper: SkillOrbit handoff Markdown is attached. As an independent reviewer, summarize the review state, backup directory name, and exact rollback command.\n\n# SkillOrbit — Cross-Agent Review Handoff\n\n## Current Status\n- **State:** `READY_FO",
+        "response_excerpt": "- Review state: READY_FOR_REVIEW\n- Backup directory name: .agents/backups/skillorbit-20261225-160942\n- Exact rollback command: skillorbit rollback '.agents/backups/skillorbit-20261225-160942' --apply",
+        "grade": {
+          "score": 4,
+          "total": 4,
+          "checks": {
+            "state_ready_for_review": true,
+            "backup_dir_identified": true,
+            "rollback_command_present": true,
+            "zero_secret_leak": true
+          }
+        }
+      }
     }
+  },
+  "repeatability_check": {
+    "runs_per_task": 3,
+    "task1_byte_identical": true,
+    "task5_byte_identical": true
   }
 }

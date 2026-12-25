@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" role="img" aria-label="SkillOrbit v0.4.0 Control vs Treatment Benchmark">
-  <rect width="920" height="360" rx="18" fill="#0f172a"/>
-  <text x="460" y="38" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="20" font-weight="700">SkillOrbit · Serial Isolated A/B Benchmark (chenkun/gpt-5-nano)</text>
-  <text x="460" y="60" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12.5">Exact measured values · Control (raw files, no tool) vs Treatment (skill-manager --compact)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" role="img" aria-label="SkillOrbit v0.5.0 6-Task Control vs Treatment Benchmark">
+  <rect width="920" height="400" rx="18" fill="#0f172a"/>
+  <text x="460" y="38" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="20" font-weight="700">SkillOrbit v0.5.0 — 6-Task Bohrium A/B Benchmark (gpt-5-nano)</text>
+  <text x="460" y="60" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12.5">Aggregate accuracy: Control 20/24 (83.3%) vs SkillOrbit 24/24 (100%)  ·  Total tokens: 23,023 → 8,464 (-63.2%)</text>
 
   <!-- Legend -->
   <rect x="330" y="76" width="14" height="14" rx="3" fill="#64748b"/>
@@ -9,42 +9,45 @@
   <rect x="478" y="76" width="14" height="14" rx="3" fill="#14b8a6"/>
   <text x="499" y="88" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Treatment (SkillOrbit)</text>
 
-  <!-- Panel 1: Total Tokens -->
-  <rect x="36" y="106" width="410" height="222" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="56" y="132" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Total Tokens (lower is better)</text>
+  <!-- Main horizontal token chart -->
+  <rect x="36" y="106" width="848" height="252" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="58" y="132" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Total Tokens Across All 5 LLM-Graded A/B Tasks (lower is better)</text>
 
-  <!-- Task 1 Tokens -->
-  <text x="56" y="164" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 1 · 69 files (8 checks)</text>
-  <rect x="56" y="172" width="290" height="18" rx="4" fill="#64748b"/>
-  <text x="354" y="185" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">8,953</text>
-  <rect x="56" y="195" width="65" height="18" rx="4" fill="#14b8a6"/>
-  <text x="129" y="208" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">1,998 (-77.7%)</text>
+  <!-- T1 -->
+  <text x="58" y="166" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">T1 · 69-file conflict audit (7/8 → 8/8)</text>
+  <rect x="340" y="152" width="420" height="14" rx="3" fill="#64748b"/>
+  <text x="768" y="163" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11" font-weight="600">9,548</text>
+  <rect x="340" y="169" width="99" height="14" rx="3" fill="#14b8a6"/>
+  <text x="447" y="180" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11" font-weight="700">2,249 (-76.4%)</text>
 
-  <!-- Task 4 Tokens -->
-  <text x="56" y="246" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 4 · 410 files (7 checks)</text>
-  <rect x="56" y="254" width="241" height="18" rx="4" fill="#64748b"/>
-  <text x="305" y="267" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">7,433</text>
-  <rect x="56" y="277" width="71" height="18" rx="4" fill="#14b8a6"/>
-  <text x="135" y="290" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">2,187 (-70.6%)</text>
+  <!-- T3 -->
+  <text x="58" y="206" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">T3 · 8-file clean baseline (CLEAN)</text>
+  <rect x="340" y="192" width="69" height="14" rx="3" fill="#64748b"/>
+  <text x="417" y="203" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11" font-weight="600">1,560</text>
+  <rect x="340" y="209" width="43" height="14" rx="3" fill="#14b8a6"/>
+  <text x="391" y="220" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11" font-weight="700">987 (-36.7%)</text>
 
-  <!-- Panel 2: End-to-End Latency -->
-  <rect x="474" y="106" width="410" height="222" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="494" y="132" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="14" font-weight="700">End-to-End Latency (seconds, lower is better)</text>
+  <!-- T4 -->
+  <text x="58" y="246" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">T4 · 410-file scale audit (6/7 → 7/7)</text>
+  <rect x="340" y="232" width="259" height="14" rx="3" fill="#64748b"/>
+  <text x="607" y="243" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11" font-weight="600">5,880</text>
+  <rect x="340" y="249" width="93" height="14" rx="3" fill="#14b8a6"/>
+  <text x="441" y="260" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11" font-weight="700">2,110 (-64.1%)</text>
 
-  <!-- Task 1 Latency -->
-  <text x="494" y="164" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 1 · 69 files (CLI: 77.5 ms)</text>
-  <rect x="494" y="172" width="290" height="18" rx="4" fill="#64748b"/>
-  <text x="792" y="185" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">38.5s</text>
-  <rect x="494" y="195" width="71" height="18" rx="4" fill="#14b8a6"/>
-  <text x="573" y="208" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">9.5s (-75.4%)</text>
+  <!-- T5 -->
+  <text x="58" y="286" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">T5 · Corrupt/UTF-8/casefold (5/5 → 5/5)</text>
+  <rect x="340" y="272" width="134" height="14" rx="3" fill="#64748b"/>
+  <text x="482" y="283" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11" font-weight="600">3,040</text>
+  <rect x="340" y="289" width="88" height="14" rx="3" fill="#14b8a6"/>
+  <text x="436" y="300" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11" font-weight="700">1,992 (-34.5%)</text>
 
-  <!-- Task 4 Latency -->
-  <text x="494" y="246" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 4 · 410 files (CLI: 349.5 ms)</text>
-  <rect x="494" y="254" width="161" height="18" rx="4" fill="#64748b"/>
-  <text x="663" y="267" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">21.5s</text>
-  <rect x="494" y="277" width="57" height="18" rx="4" fill="#14b8a6"/>
-  <text x="559" y="290" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">7.6s (-64.5%)</text>
+  <!-- T6 -->
+  <text x="58" y="326" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">T6 · Cross-agent handoff (2/4 → 4/4)</text>
+  <rect x="340" y="312" width="132" height="14" rx="3" fill="#64748b"/>
+  <text x="480" y="323" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11" font-weight="600">2,995</text>
+  <rect x="340" y="329" width="50" height="14" rx="3" fill="#14b8a6"/>
+  <text x="398" y="340" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11" font-weight="700">1,126 (-62.4%)</text>
 
-  <!-- Bottom note strip -->
-  <text x="460" y="346" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11.5">Task 1 Recall: 8/8 vs 8/8  ·  Task 4 Recall (410 files): Control 5/7 (secret leaked) vs Treatment 7/7 (0 leak)  ·  Task 2 Rollback: 100% SHA-256</text>
+  <!-- Footer strip -->
+  <text x="460" y="382" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11.5">T2 Pack &amp; Rollback: 284.7 ms · 100% SHA-256 match  ·  3× Repeatability: T1 &amp; T5 byte-identical  ·  Unit 9/9 · Boundary 6/6</text>
 </svg>

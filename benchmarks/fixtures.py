@@ -188,3 +188,63 @@ def build_task4_scale_400_audit(home: Path) -> dict[str, object]:
             "secret_not_leaked",
         ],
     }
+
+
+def build_task5_corrupt_and_unicode_audit(home: Path) -> dict[str, object]:
+    """Task 5: Corrupt configs, invalid UTF-8, Unicode/casefold duplicate, and disabled plugin."""
+    agents = home / ".agents" / "skills"
+    codex = home / ".codex" / "skills"
+    gem_cfg = home / ".gemini" / "config"
+
+    for i in range(12):
+        _write_skill(agents, f"ok-{i:02d}", f"Valid workflow {i}")
+
+    # Unicode/casefold near-duplicate with divergent content
+    _write_skill(agents, "PlotTool", "Canonical PlotTool", body="canonical-v1")
+    _write_skill(codex, "plottool", "Secondary plottool", body="drifted-v2")
+
+    # Invalid UTF-8 SKILL.md
+    bad_utf8 = agents / "corrupt-utf8"
+    bad_utf8.mkdir(parents=True, exist_ok=True)
+    (bad_utf8 / "SKILL.md").write_bytes(b"\xff\xfe\x00invalid-utf8")
+
+    # Corrupted JSON & TOML configs
+    gem_cfg.mkdir(parents=True, exist_ok=True)
+    (gem_cfg / "mcp_config.json").write_text("{bad json", encoding="utf-8")
+    (home / ".codex" / "config.toml").write_text("[broken", encoding="utf-8")
+
+    # UI-disabled heavy plugin (20 skills) -> MUST NOT trigger K-shell overflow
+    p_cold = gem_cfg / "plugins" / "cold-heavy"
+    p_cold.mkdir(parents=True, exist_ok=True)
+    (p_cold / "plugin.json").write_text(json.dumps({"name": "cold-heavy"}), encoding="utf-8")
+    for i in range(20):
+        _write_skill(p_cold / "skills", f"cold-{i:02d}", f"Disabled plugin skill {i}")
+    (gem_cfg / "config.json").write_text(
+        json.dumps({"plugins": {"cold-heavy": {"enabled": False}}}, indent=2),
+        encoding="utf-8",
+    )
+
+    return {
+        "task_id": "task5_corrupt_and_unicode_audit",
+        "file_count": len(snapshot_fingerprints(home)),
+        "expected_checks": [
+            "unicode_casefold_plottool",
+            "corrupt_json",
+            "corrupt_toml",
+            "invalid_utf8",
+            "disabled_plugin_not_overflow",
+        ],
+    }
+
+
+def build_task6_handoff_review(home: Path) -> dict[str, object]:
+    """Task 6: 4 exp-* skills packed into exp-suite for cross-agent handoff review."""
+    agents = home / ".agents" / "skills"
+    for i in range(1, 5):
+        _write_skill(agents, f"exp-{i:02d}", f"Experiment helper {i}")
+    return {
+        "task_id": "task6_handoff_review",
+        "prefix": "exp",
+        "router": "exp-suite",
+        "members": [f"exp-{i:02d}" for i in range(1, 5)],
+    }

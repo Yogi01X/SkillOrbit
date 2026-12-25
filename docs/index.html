@@ -194,10 +194,10 @@
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-val">-77.7%</div><div class="kpi-label">Total tokens on Task 1 (8,953 → 1,998)</div></div>
-        <div class="kpi"><div class="kpi-val">7 / 7</div><div class="kpi-label">Recall on 410-file audit (Control: 5/7)</div></div>
-        <div class="kpi"><div class="kpi-val">0 Leaks</div><div class="kpi-label">Secrets redacted deterministically (Control leaked)</div></div>
-        <div class="kpi"><div class="kpi-val">100%</div><div class="kpi-label">SHA-256 verified rollback fidelity</div></div>
+        <div class="kpi"><div class="kpi-val">-63.2%</div><div class="kpi-label">Total tokens across 5 A/B tasks (23,023 → 8,464)</div></div>
+        <div class="kpi"><div class="kpi-val">24 / 24</div><div class="kpi-label">Graded accuracy (Control: 20/24, 83.3%)</div></div>
+        <div class="kpi"><div class="kpi-val">0 Leaks</div><div class="kpi-label">Secrets redacted deterministically (Control leaked on T1)</div></div>
+        <div class="kpi"><div class="kpi-val">100%</div><div class="kpi-label">3× byte-identical output &amp; SHA-256 rollback</div></div>
       </div>
     </section>
 
@@ -244,52 +244,64 @@
     </section>
 
     <section id="benchmarks">
-      <h2>Measured A/B Benchmarks (v0.4.0)</h2>
+      <h2>Measured A/B Benchmarks (v0.5.0, 6-Task Suite)</h2>
       <p class="lead">
-        Serial isolated A/B evaluation executed with <code>bohr chat --model gpt-5-nano --output json</code>.
+        Serial isolated A/B evaluation executed with <code>bohr chat --model gpt-5-nano --output json</code> across 6 tasks + 3× repeatability check.
         Raw records and sanitized excerpts are committed in <code>benchmarks/results/latest_eval.json</code>.
       </p>
-      <img class="diagram" src="./assets/benchmark.svg" alt="v0.4.0 Control vs Treatment benchmark chart" />
+      <img class="diagram" src="./assets/benchmark.svg" alt="SkillOrbit v0.5.0 6-task benchmark chart" />
 
       <table>
         <thead>
           <tr>
             <th>Task</th>
             <th>Control (No Tool)</th>
-            <th>Treatment (<code>--compact</code>)</th>
+            <th>Treatment (<code>SkillOrbit</code>)</th>
             <th>Delta</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>Task 1: Conflict Audit</strong> (69 files, 8 checks)</td>
-            <td>8/8 · 38,539 ms · 8,953 tok</td>
-            <td><strong>8/8</strong> · 9,488 ms (CLI: 77.5 ms) · <strong>1,998 tok</strong></td>
-            <td><strong>-77.7% tokens · -75.4% latency</strong></td>
+            <td><strong>T1: Conflict Audit</strong> (69 files, 8 checks)</td>
+            <td>7/8 (leaked secret) · 37.1s · 9,548 tok</td>
+            <td><strong>8/8</strong> (0 leak) · 8.9s (CLI 56.9 ms) · <strong>2,249 tok</strong></td>
+            <td><strong>+1 · -76.4% tok · -76.1% time</strong></td>
           </tr>
           <tr>
-            <td><strong>Task 2: Pack &amp; Rollback</strong> (6 <code>lab-*</code> skills)</td>
+            <td><strong>T2: Pack &amp; Rollback</strong> (6 <code>lab-*</code> skills)</td>
             <td>—</td>
-            <td>232.8 ms · 5 slots saved · 0 broken refs</td>
+            <td>284.7 ms · 5 slots saved · 0 broken refs</td>
             <td><strong>100% SHA-256 restored</strong></td>
           </tr>
           <tr>
-            <td><strong>Task 3: Clean Baseline</strong> (8 valid skills)</td>
-            <td>Hedged (paths only) · 5,438 ms · 999 tok (P: 141)</td>
-            <td><strong>CLEAN (0 FP)</strong> · 6,625 ms · 1,179 tok (P: <strong>80</strong>)</td>
-            <td><strong>-43.3% prompt tokens</strong></td>
+            <td><strong>T3: Clean Baseline</strong> (8 valid skills)</td>
+            <td>CLEAN · 6.6s · 1,560 tok (P: 141)</td>
+            <td><strong>CLEAN (0 FP)</strong> · 13.1s · <strong>987 tok</strong> (P: <strong>80</strong>)</td>
+            <td><strong>-36.7% tok · -43.3% prompt</strong></td>
           </tr>
           <tr>
-            <td><strong>Task 4: Scale 400+ Audit</strong> (410 files, 7 checks)</td>
-            <td>5/7 (missed <code>zeta-plot</code>, leaked secret) · 21,450 ms · 7,433 tok</td>
-            <td><strong>7/7</strong> (0 leak) · 7,612 ms (CLI: 349.5 ms) · <strong>2,187 tok</strong></td>
-            <td><strong>+2 recall · -70.6% tokens · -64.5% latency</strong></td>
+            <td><strong>T4: Scale 400+ Audit</strong> (410 files, 7 checks)</td>
+            <td>6/7 (missed <code>zeta-plot</code>) · 16.1s · 5,880 tok</td>
+            <td><strong>7/7</strong> (0 leak) · 8.9s (CLI 315.7 ms) · <strong>2,110 tok</strong></td>
+            <td><strong>+1 · -64.1% tok · -44.9% time</strong></td>
+          </tr>
+          <tr>
+            <td><strong>T5: Corrupt / UTF-8 / Casefold</strong> (5 checks)</td>
+            <td>5/5 (false-flagged <code>config.json</code>) · 10.0s · 3,040 tok</td>
+            <td><strong>5/5</strong> · 9.5s (CLI 28.3 ms) · <strong>1,992 tok</strong></td>
+            <td><strong>-34.5% tok · 0 false defect</strong></td>
+          </tr>
+          <tr>
+            <td><strong>T6: Cross-Agent Handoff</strong> (4 checks)</td>
+            <td>2/4 · 15.9s · 2,995 tok</td>
+            <td><strong>4/4</strong> · 5.7s (CLI 9.9 ms) · <strong>1,126 tok</strong></td>
+            <td><strong>+2 · -62.4% tok · -64.2% time</strong></td>
           </tr>
         </tbody>
       </table>
       <div class="note">
-        <strong>Honest limitation:</strong> On Task 3 (tiny 8-file clean baseline), the model took slightly more completion reasoning tokens on Treatment (<code>1,099</code> vs <code>858</code>), though Treatment cut <code>prompt_tokens</code> by 43.3% (<code>80</code> vs <code>141</code>) and gave a decisive <code>CLEAN</code> verdict while Control refused to confirm from raw paths alone.
-        Unit tests: <strong>8/8</strong> · Boundary tests: <strong>6/6</strong>.
+        <strong>Honest note:</strong> On Task 3 (tiny 8-file clean baseline), Treatment saved 36.7% total tokens (<code>987</code> vs <code>1,560</code>) and 43.3% prompt tokens (<code>80</code> vs <code>141</code>), though single-run API wall latency happened to be higher (<code>13.1s</code> vs <code>6.6s</code>).
+        Unit tests: <strong>9/9</strong> · Boundary tests: <strong>6/6</strong> · 3× Repeatability: <strong>byte-identical</strong>.
       </div>
     </section>
 

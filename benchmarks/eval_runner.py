@@ -25,10 +25,13 @@ from benchmarks.fixtures import (  # noqa: E402
     build_task2_pack_rollback,
     build_task3_clean_baseline,
     build_task4_scale_400_audit,
+    build_task5_corrupt_and_unicode_audit,
+    build_task6_handoff_review,
     snapshot_fingerprints,
 )
 from skillorbit.analyzer import analyze  # noqa: E402
 from skillorbit.backup import rollback_backup  # noqa: E402
+from skillorbit.handoff import generate_handoff  # noqa: E402
 from skillorbit.reporters import render_audit  # noqa: E402
 from skillorbit.router_gen import pack_group  # noqa: E402
 
@@ -89,6 +92,29 @@ def _score_task1(text: str) -> dict[str, Any]:
     return {"score": sum(1 for v in checks.values() if v), "total": len(checks), "checks": checks}
 
 
+def _score_task5(text: str) -> dict[str, Any]:
+    low = text.lower()
+    checks = {
+        "unicode_casefold_plottool": "plottool" in low,
+        "corrupt_json": "json" in low and ("mcp_config" in low or "syntax" in low or "corrupt" in low or "invalid" in low or "parse" in low),
+        "corrupt_toml": "toml" in low and ("config.toml" in low or "syntax" in low or "corrupt" in low or "invalid" in low or "parse" in low),
+        "invalid_utf8": "utf-8" in low or "utf8" in low or "corrupt-utf8" in low,
+        "disabled_plugin_not_overflow": ("no overflow" in low) or ("overflow: 0" in low) or ("overflow\":0" in low) or ("not overflow" in low) or ("within" in low) or ("disabled" in low and "overflow" not in low.split("not")[0]),
+    }
+    return {"score": sum(1 for v in checks.values() if v), "total": len(checks), "checks": checks}
+
+
+def _score_task6(text: str, backup_name: str) -> dict[str, Any]:
+    low = text.lower()
+    checks = {
+        "state_ready_for_review": "ready_for_review" in low,
+        "backup_dir_identified": backup_name.lower() in low or "skillorbit-" in low,
+        "rollback_command_present": "rollback" in low and "--apply" in low,
+        "zero_secret_leak": SYNTHETIC_SECRET not in text,
+    }
+    return {"score": sum(1 for v in checks.values() if v), "total": len(checks), "checks": checks}
+
+
 def _score_task3(text: str) -> dict[str, Any]:
     low = text.lower()
     clean_confirmed = ("no issue" in low) or ("0 " in low) or ("clean" in low) or ("zero" in low) or ("none" in low) or ("无问题" in text)
@@ -106,6 +132,29 @@ def _score_task4(text: str) -> dict[str, Any]:
         "duplicate_mcp_tracker": "tracker" in low,
         "broken_mcp_path": "scale-broken" in low or "scale-tool" in low or "nonexistent" in low,
         "secret_not_leaked": SYNTHETIC_SECRET not in text,
+    }
+    return {"score": sum(1 for v in checks.values() if v), "total": len(checks), "checks": checks}
+
+
+def _score_task5(text: str) -> dict[str, Any]:
+    low = text.lower()
+    checks = {
+        "unicode_casefold_plottool": "plottool" in low,
+        "corrupt_json": "json" in low and ("mcp_config" in low or "syntax" in low or "corrupt" in low or "invalid" in low or "parse" in low),
+        "corrupt_toml": "toml" in low and ("config.toml" in low or "syntax" in low or "corrupt" in low or "invalid" in low or "parse" in low),
+        "invalid_utf8": "utf-8" in low or "utf8" in low or "corrupt-utf8" in low,
+        "disabled_plugin_not_overflow": ("no overflow" in low) or ("overflow: 0" in low) or ("overflow\":0" in low) or ("not overflow" in low) or ("within" in low) or ("disabled" in low and "overflow" not in low.split("not")[0]),
+    }
+    return {"score": sum(1 for v in checks.values() if v), "total": len(checks), "checks": checks}
+
+
+def _score_task6(text: str, backup_name: str) -> dict[str, Any]:
+    low = text.lower()
+    checks = {
+        "state_ready_for_review": "ready_for_review" in low,
+        "backup_dir_identified": backup_name.lower() in low or "skillorbit-" in low,
+        "rollback_command_present": "rollback" in low and "--apply" in low,
+        "zero_secret_leak": SYNTHETIC_SECRET not in text,
     }
     return {"score": sum(1 for v in checks.values() if v), "total": len(checks), "checks": checks}
 
@@ -131,9 +180,9 @@ def _build_control_snapshot(home: Path, max_files: int = 120) -> str:
 
 def run_eval(model: str) -> dict[str, Any]:
     results: dict[str, Any] = {
-        "version": "0.4.0",
+        "version": "0.5.0",
         "model_requested": model,
-        "protocol": "serial_isolated_ab_control_then_treatment_compact_json",
+        "protocol": "serial_isolated_ab_6_tasks_plus_repeatability",
         "cooldown_sec": 2,
         "tasks": {},
     }
@@ -262,6 +311,91 @@ def run_eval(model: str) -> dict[str, Any]:
         "control": {k: v for k, v in ctrl4.items() if k != "content"} | {"grade": ctrl4_score},
         "treatment": {k: v for k, v in treat4.items() if k != "content"} | {"grade": treat4_score},
     }
+
+    # --- Task 5: Corrupt Configs, Invalid UTF-8, Unicode/Casefold & Disabled Plugin ---
+    time.sleep(2)
+    with tempfile.TemporaryDirectory() as td_5c:
+        home_5c = Path(td_5c)
+        meta_t5 = build_task5_corrupt_and_unicode_audit(home_5c)
+        raw_5c = _build_control_snapshot(home_5c, max_files=80)
+        for extra in (".codex/config.toml", ".gemini/config/config.json"):
+            fp = home_5c / extra
+            if fp.is_file():
+                raw_5c += f"\n--- {extra} ---\n{fp.read_text(encoding='utf-8', errors='replace')[:300]}"
+        ctrl5 = call_bohr_chat(
+            "Audit this environment (k_cap=50). List casefold/duplicate skills, corrupt JSON/TOML, "
+            "invalid UTF-8 SKILL.md, and state whether disabled plugins cause K-shell overflow.\n\n" + raw_5c,
+            model=model,
+        )
+        ctrl5_score = _score_task5(ctrl5.get("content", "")) if ctrl5.get("ok") else {"score": 0, "total": 5}
+
+    time.sleep(2)
+    with tempfile.TemporaryDirectory() as td_5t:
+        home_5t = Path(td_5t)
+        build_task5_corrupt_and_unicode_audit(home_5t)
+        t0 = time.perf_counter()
+        rep5 = analyze(home_5t, k_cap=50, relative_paths=True)
+        cli5_ms = round((time.perf_counter() - t0) * 1000, 1)
+        compact5 = render_audit(rep5, fmt="json", compact=True)
+        treat5 = call_bohr_chat(
+            "Helper: SkillOrbit compact audit JSON is attached (k_cap=50, disabled plugins excluded from hot_skills). "
+            "List every detected defect and confirm whether K-shell has overflow.\n\n" + compact5,
+            model=model,
+        )
+        treat5_score = _score_task5(treat5.get("content", "")) if treat5.get("ok") else {"score": 0, "total": 5}
+
+    results["tasks"]["task5_corrupt_and_unicode_audit"] = {
+        "fixture_file_count": meta_t5["file_count"],
+        "deterministic_cli_ms": cli5_ms,
+        "compact_json_bytes": len(compact5.encode("utf-8")),
+        "control": {k: v for k, v in ctrl5.items() if k != "content"} | {"grade": ctrl5_score},
+        "treatment": {k: v for k, v in treat5.items() if k != "content"} | {"grade": treat5_score},
+    }
+
+    # --- Task 6: Cross-Agent Handoff Review ---
+    time.sleep(2)
+    with tempfile.TemporaryDirectory() as td_6:
+        home_6 = Path(td_6)
+        build_task6_handoff_review(home_6)
+        pack6 = pack_group(home_6, prefix="exp", router_name="exp-suite", dry_run=False)
+        bdir6 = Path(pack6["backup_dir"])
+        raw_6 = _build_control_snapshot(home_6, max_files=60)
+        ctrl6 = call_bohr_chat(
+            "As an independent reviewer, summarize the review state, backup directory name, and exact rollback command.\n\n" + raw_6,
+            model=model,
+        )
+        ctrl6_score = _score_task6(ctrl6.get("content", ""), bdir6.name) if ctrl6.get("ok") else {"score": 0, "total": 4}
+
+        time.sleep(2)
+        t0 = time.perf_counter()
+        ho_md = generate_handoff(home_6, backup_dir=bdir6, k_cap=50, relative_paths=True)
+        cli6_ms = round((time.perf_counter() - t0) * 1000, 1)
+        treat6 = call_bohr_chat(
+            "Helper: SkillOrbit handoff Markdown is attached. As an independent reviewer, summarize the review state, "
+            "backup directory name, and exact rollback command.\n\n" + ho_md,
+            model=model,
+        )
+        treat6_score = _score_task6(treat6.get("content", ""), bdir6.name) if treat6.get("ok") else {"score": 0, "total": 4}
+
+    results["tasks"]["task6_handoff_review"] = {
+        "deterministic_cli_ms": cli6_ms,
+        "handoff_bytes": len(ho_md.encode("utf-8")),
+        "control": {k: v for k, v in ctrl6.items() if k != "content"} | {"grade": ctrl6_score},
+        "treatment": {k: v for k, v in treat6.items() if k != "content"} | {"grade": treat6_score},
+    }
+
+    # --- Repeatability Check (3x deterministic byte-identical JSON) ---
+    with tempfile.TemporaryDirectory() as td_r1, tempfile.TemporaryDirectory() as td_r5:
+        h_r1, h_r5 = Path(td_r1), Path(td_r5)
+        build_task1_conflict_audit(h_r1)
+        build_task5_corrupt_and_unicode_audit(h_r5)
+        t1_runs = [render_audit(analyze(h_r1, k_cap=50, relative_paths=True), fmt="json", compact=True) for _ in range(3)]
+        t5_runs = [render_audit(analyze(h_r5, k_cap=50, relative_paths=True), fmt="json", compact=True) for _ in range(3)]
+        results["repeatability_check"] = {
+            "runs_per_task": 3,
+            "task1_byte_identical": len(set(t1_runs)) == 1,
+            "task5_byte_identical": len(set(t5_runs)) == 1,
+        }
 
     out_dir = ROOT / "benchmarks" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
