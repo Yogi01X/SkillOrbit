@@ -10,6 +10,7 @@ from pathlib import Path
 from skill_manager.analyzer import analyze, build_plan
 from skill_manager.backup import rollback_backup
 from skill_manager.cli import main as cli_main
+from skill_manager.reporters import render_audit
 from skill_manager.router_gen import dedupe_skills, pack_group
 from skill_manager.scanner import sha256_file
 
@@ -150,6 +151,39 @@ class TestSkillManager(unittest.TestCase):
             self.assertIn("pack", actions)
             self.assertIn("disable-to-m-shell", actions)
             self.assertEqual(cli_main(["--home", str(home), "audit", "--format", "md", "--relative-paths"]), 0)
+
+    def test_config_json_plugin_disabled_respected(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            cfg_dir = home / ".gemini" / "config"
+            cfg_dir.mkdir(parents=True, exist_ok=True)
+            (cfg_dir / "config.json").write_text(
+                json.dumps({"plugins": {"cold-plug": {"enabled": False}}, "userSettings": {"theme": "dark"}}),
+                encoding="utf-8",
+            )
+            p_dir = cfg_dir / "plugins" / "cold-plug"
+            p_dir.mkdir(parents=True, exist_ok=True)
+            (p_dir / "plugin.json").write_text(json.dumps({"name": "cold-plug"}), encoding="utf-8")
+            _write_skill(p_dir / "skills", "hidden-1", "Hidden")
+            (p_dir / "rules").mkdir(parents=True, exist_ok=True)
+            (p_dir / "rules" / "AGENTS.md").write_text("Ignored rule", encoding="utf-8")
+
+            report = analyze(home)
+            self.assertEqual(report["shells"]["k_shell"]["active_skills_count"], 0)
+            self.assertEqual(report["shells"]["nucleus"]["always_on_rules_count"], 0)
+            self.assertIn("cold-plug", report["shells"]["m_shell"]["disabled_plugins"])
+
+    def test_compact_json_output_is_smaller_and_clean(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            _write_skill(home / ".agents" / "skills", "clean-1", "Clean")
+            report = analyze(home)
+            full_json = render_audit(report, fmt="json", compact=False)
+            compact_json = render_audit(report, fmt="json", compact=True)
+            parsed = json.loads(compact_json)
+            self.assertLess(len(compact_json), len(full_json))
+            self.assertEqual(parsed["issues"], {})
+            self.assertEqual(parsed["hot_skills"], 1)
 
 
 if __name__ == "__main__":

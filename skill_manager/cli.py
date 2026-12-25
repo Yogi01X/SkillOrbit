@@ -16,14 +16,14 @@ from .router_gen import dedupe_skills, pack_group
 
 def _cmd_audit(args: argparse.Namespace) -> int:
     report = analyze(Path(args.home), k_cap=args.k_cap, relative_paths=args.relative_paths)
-    print(render_audit(report, fmt=args.format))
+    print(render_audit(report, fmt=args.format, compact=args.compact))
     return 0
 
 
 def _cmd_plan(args: argparse.Namespace) -> int:
     report = analyze(Path(args.home), k_cap=args.k_cap, relative_paths=args.relative_paths)
     plan = build_plan(report, k_cap=args.k_cap)
-    print(render_plan(plan, fmt=args.format))
+    print(render_plan(plan, fmt=args.format, compact=args.compact))
     return 0
 
 
@@ -54,16 +54,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--home", default=str(Path.home()), help="User home directory to inspect (default: current home)")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_audit = sub.add_parser("audit", help="Read-only health check and shell layering report")
+    p_audit = sub.add_parser("audit", help="Read-only health check and layered report")
     p_audit.add_argument("--format", choices=["text", "md", "json"], default="text")
-    p_audit.add_argument("--k-cap", type=int, default=50, help="Target K-shell active skill cap (default: 50)")
+    p_audit.add_argument("--k-cap", type=int, default=50, help="Target Hot (K-shell) active skill cap (default: 50)")
     p_audit.add_argument("--relative-paths", action="store_true", help="Emit POSIX paths relative to --home")
+    p_audit.add_argument("--compact", action="store_true", help="Emit minimal JSON omitting empty issue arrays")
     p_audit.set_defaults(func=_cmd_audit)
 
-    p_plan = sub.add_parser("plan", help="Generate non-destructive shell optimization plan")
+    p_plan = sub.add_parser("plan", help="Generate non-destructive optimization plan")
     p_plan.add_argument("--format", choices=["text", "md", "json"], default="text")
-    p_plan.add_argument("--k-cap", type=int, default=50, help="Target K-shell active skill cap (default: 50)")
+    p_plan.add_argument("--k-cap", type=int, default=50, help="Target Hot (K-shell) active skill cap (default: 50)")
     p_plan.add_argument("--relative-paths", action="store_true", help="Emit POSIX paths relative to --home")
+    p_plan.add_argument("--compact", action="store_true", help="Emit minimal JSON output")
     p_plan.set_defaults(func=_cmd_plan)
 
     p_pack = sub.add_parser("pack", help="Pack <prefix>-* skills into L-shell library with 1 router (dry-run unless --apply)")

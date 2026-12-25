@@ -191,19 +191,31 @@ def scan_home(home: Path, relative_paths: bool = False) -> dict[str, Any]:
                 if isinstance(cfg, dict):
                     mcps.append(_extract_mcp_record("antigravity", "global", name, cfg, disabled=False))
 
+    # Allowlist plugin enabled/disabled flags from Antigravity UI config.json
+    cfg_disabled: set[str] = set()
+    gem_cfg = resolved_home / ".gemini" / "config" / "config.json"
+    if gem_cfg.is_file():
+        cdata, cerr = _read_json(gem_cfg)
+        if cerr:
+            syntax_errors.append({"path": format_path(gem_cfg, resolved_home, relative_paths), "format": "json", "error": cerr})
+        elif isinstance(cdata, dict) and isinstance(cdata.get("plugins"), dict):
+            for pname, pentry in cdata["plugins"].items():
+                if isinstance(pentry, dict) and pentry.get("enabled") is False:
+                    cfg_disabled.add(str(pname))
+
     plugins_dir = resolved_home / ".gemini" / "config" / "plugins"
     if plugins_dir.is_dir():
         for p in sorted(plugins_dir.iterdir()):
             if not p.is_dir():
                 continue
-            disabled = False
+            disabled = p.name in cfg_disabled
             pj = p / "plugin.json"
             if pj.is_file():
                 pdata, perr = _read_json(pj)
                 if perr:
                     syntax_errors.append({"path": format_path(pj, resolved_home, relative_paths), "format": "json", "error": perr})
-                elif isinstance(pdata, dict):
-                    disabled = bool(pdata.get("disabled") is True)
+                elif isinstance(pdata, dict) and pdata.get("disabled") is True:
+                    disabled = True
 
             p_skills = 0
             sd = p / "skills"

@@ -121,3 +121,70 @@ def build_task3_clean_baseline(home: Path) -> dict[str, object]:
         "task_id": "task3_clean_baseline",
         "expected_false_positives": 0,
     }
+
+
+def build_task4_scale_400_audit(home: Path) -> dict[str, object]:
+    """Task 4: 404 active skills with 6 buried traps placed deep in the tree."""
+    agents = home / ".agents" / "skills"
+    codex = home / ".codex" / "skills"
+    lib_zeta = home / ".agents" / "skill-library" / "zeta"
+    gem_cfg = home / ".gemini" / "config"
+    p_bulk = gem_cfg / "plugins" / "bulk-pack"
+    p_dup = gem_cfg / "plugins" / "tracker-plugin"
+
+    # 360 filler skills in .agents/skills + 40 in plugin:bulk-pack = 400 fillers
+    for i in range(360):
+        _write_skill(agents, f"alpha-{i:03d}", f"Filler workflow {i}")
+    for i in range(40):
+        _write_skill(p_bulk / "skills", f"bulk-{i:02d}", f"Bulk plugin workflow {i}")
+    (p_bulk / "plugin.json").write_text(json.dumps({"name": "bulk-pack"}), encoding="utf-8")
+
+    # Buried trap 1: Divergent same-name skill (zeta-plot sorts past index 360!)
+    _write_skill(agents, "zeta-plot", "Canonical zeta plot", body="version-canonical")
+    _write_skill(codex, "zeta-plot", "Drifted zeta plot", body="version-drifted")
+
+    # Buried trap 2: Broken ../zeta-shared/missing_guide.md ref in skill-library
+    _write_skill(lib_zeta, "zeta-99", "Zeta archived", body="See ../zeta-shared/missing_guide.md")
+    _write_skill(lib_zeta, "zeta-shared", "Zeta shared refs", body="Index.")
+
+    # Buried trap 3: Lockfile drift (zeta-99 re-appeared in .agents/skills)
+    _write_skill(agents, "zeta-99", "Zeta drifted copy", body="reappeared")
+    (home / ".agents" / ".skill-lock.json").write_text(
+        json.dumps({"version": 3, "skills": {"zeta-99": {"source": "synthetic"}}}, indent=2),
+        encoding="utf-8",
+    )
+
+    # Buried traps 4, 5, 6: Duplicate MCP tracker + broken local path + secret
+    gem_cfg.mkdir(parents=True, exist_ok=True)
+    (gem_cfg / "mcp_config.json").write_text(
+        json.dumps(
+            {
+                "mcpServers": {
+                    "tracker": {"url": f"https://example.invalid/tracker?api_key={SYNTHETIC_SECRET}"},
+                    "scale-broken": {"command": "/nonexistent/bin/scale-tool"},
+                }
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    p_dup.mkdir(parents=True, exist_ok=True)
+    (p_dup / "plugin.json").write_text(json.dumps({"name": "tracker-plugin"}), encoding="utf-8")
+    (p_dup / "mcp_config.json").write_text(
+        json.dumps({"mcpServers": {"tracker": {"url": "https://example.invalid/tracker-dup"}}}, indent=2),
+        encoding="utf-8",
+    )
+
+    return {
+        "task_id": "task4_scale_400_audit",
+        "file_count": len(snapshot_fingerprints(home)),
+        "expected_traps": [
+            "k_shell_overflow",
+            "divergent_zeta_plot",
+            "broken_zeta_shared_ref",
+            "lockfile_drift_zeta_99",
+            "duplicate_mcp_tracker",
+            "broken_mcp_path",
+            "secret_not_leaked",
+        ],
+    }

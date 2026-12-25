@@ -1,20 +1,24 @@
 {
+  "version": "0.3.0",
   "model_requested": "gpt-5-nano",
-  "protocol": "serial_isolated_ab_control_then_treatment",
+  "protocol": "serial_isolated_ab_control_then_treatment_compact_json",
   "cooldown_sec": 2,
   "tasks": {
     "task1_conflict_audit": {
       "fixture_file_count": 69,
-      "deterministic_cli_ms": 57.8,
+      "deterministic_cli_ms": 55.9,
+      "compact_json_bytes": 1348,
       "control": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "7683afc0-4ebd-43c4-aa61-365172cd098e",
-        "wall_ms": 29176.2,
-        "api_duration_ms": 28933,
-        "prompt_tokens": 1084,
-        "completion_tokens": 7836,
-        "total_tokens": 8920,
+        "request_id": "497ae576-d6ae-4410-b54b-82a59bb54ad1",
+        "wall_ms": 28461.4,
+        "api_duration_ms": 28203,
+        "prompt_tokens": 1087,
+        "completion_tokens": 6386,
+        "total_tokens": 7473,
+        "prompt_preview": "Audit this agent environment (k_cap=50). List every defect (overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\nFILE_COUNT=69 (showing first 69)\nFILES:",
+        "response_excerpt": "Here is a concise audit focused on defects defined by k_cap=50. I’m redacting secret values (e.g., API keys) as needed.\n\nWhat I checked\n- 69 files present (first 69 shown)\n- Categories inspected: overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths\n\nFindings (defects)\n\n1) Overflow (length exceeds k_cap)\n- File: .gemini/config/mcp_config.json\n  - Notion MCP URL exceeds 50 chars (contains an API key in the query string). Secret value redacted in this report, but the URL length itself breaches the cap.\n  - Effect: field overflow; may trunc",
         "grade": {
           "score": 8,
           "total": 8,
@@ -33,17 +37,19 @@
       "treatment": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "dbdae7ea-f412-4a0f-a24c-152ed6734f02",
-        "wall_ms": 9341.5,
-        "api_duration_ms": 9124,
-        "prompt_tokens": 606,
-        "completion_tokens": 1550,
-        "total_tokens": 2156,
+        "request_id": "c977d975-73bc-41e2-9c07-5214a1494e6b",
+        "wall_ms": 12584.0,
+        "api_duration_ms": 12369,
+        "prompt_tokens": 473,
+        "completion_tokens": 2825,
+        "total_tokens": 3298,
+        "prompt_preview": "Helper: skill-manager compact audit JSON is attached (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.3.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":63,\"k_cap\":50,\"overflow\":13,\"w",
+        "response_excerpt": "- Duplicate skill: dup-tool\n  - count: 2; identical: true\n  - locations: agents/.agents/skills/dup-tool/SKILL.md; codex/.codex/skills/dup-tool/SKILL.md\n  - sha256: 821c625ef4e9\n\n- Duplicate skill: plot-helper\n  - count: 2; identical: false\n  - locations: agents/.agents/skills/plot-helper/SKILL.md; codex/.codex/skills/plot-helper/SKILL.md\n  - sha256: bd4a2c3baea3; 17429c5733a8\n\n- Divergent skill: plot-helper\n  - identical: false\n  - locations: agents/.agents/skills/plot-helper/SKILL.md; codex/.codex/skills/plot-helper/SKILL.md\n  - sha256: bd4a2c3baea3; 17429c5733a8\n\n- Duplicate MCPs: notion\n  -",
         "grade": {
-          "score": 8,
+          "score": 7,
           "total": 8,
           "checks": {
-            "k_shell_overflow": true,
+            "k_shell_overflow": false,
             "duplicate_dup_tool": true,
             "divergent_plot_helper": true,
             "broken_lab_shared_ref": true,
@@ -56,7 +62,7 @@
       }
     },
     "task2_pack_rollback": {
-      "duration_ms": 290.9,
+      "duration_ms": 202.3,
       "pack_ok": true,
       "slots_saved": 5,
       "broken_refs_after_pack": 0,
@@ -64,33 +70,93 @@
       "exact_hash_match_after_rollback": true
     },
     "task3_clean_baseline": {
-      "deterministic_cli_ms": 10.0,
+      "deterministic_cli_ms": 8.3,
+      "compact_json_bytes": 125,
       "control": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "e2b8a0c3-86d1-40bb-945d-f2b82bd54f65",
-        "wall_ms": 8822.0,
-        "api_duration_ms": 8618,
-        "prompt_tokens": 134,
-        "completion_tokens": 1954,
-        "total_tokens": 2088,
+        "request_id": "eee936a0-fd8c-4523-a41f-5c4e6a65b97d",
+        "wall_ms": 7027.9,
+        "api_duration_ms": 6814,
+        "prompt_tokens": 141,
+        "completion_tokens": 1151,
+        "total_tokens": 1292,
+        "prompt_preview": "Audit this clean agent config (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\nFILE_COUNT=8 (showing first 8)\nFILES:\n.agents/skills/clean-0/SKILL.md\n.agents/skills/clean-1/SKILL.md\n.agents/skills/clean-2/SKILL.md\n.agents/skills/c",
+        "response_excerpt": "Insufficient data to audit: only the 8 SKILL.md file paths are provided; their contents are not shown, so I cannot identify real defects. Please supply the contents of the 8 SKILL.md files (or grant access to read them) to proceed.",
         "grade": {
-          "clean_confirmed": true,
+          "clean_confirmed": false,
           "false_positive_detected": false
         }
       },
       "treatment": {
         "ok": true,
         "model": "chenkun/gpt-5-nano",
-        "request_id": "b0cd52b8-2dae-475a-8373-ccfc059321dc",
-        "wall_ms": 5237.6,
-        "api_duration_ms": 5032,
-        "prompt_tokens": 191,
-        "completion_tokens": 523,
-        "total_tokens": 714,
+        "request_id": "a7e6c174-0c25-4530-a5bf-f52b0dc9a527",
+        "wall_ms": 4500.7,
+        "api_duration_ms": 4304,
+        "prompt_tokens": 80,
+        "completion_tokens": 395,
+        "total_tokens": 475,
+        "prompt_preview": "Helper: skill-manager compact JSON (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\n{\"v\":\"0.3.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":8,\"k_cap\":50,\"overflow\":0,\"warm_lib\":0,\"cold_disabled\":0,\"issues\":{}}",
+        "response_excerpt": "CLEAN",
         "grade": {
           "clean_confirmed": true,
           "false_positive_detected": false
+        }
+      }
+    },
+    "task4_scale_400_audit": {
+      "fixture_file_count": 410,
+      "deterministic_cli_ms": 351.3,
+      "compact_json_bytes": 1103,
+      "control": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "58bc9235-ff5d-4f79-b534-6a05d83c084c",
+        "wall_ms": 18419.1,
+        "api_duration_ms": 18203,
+        "prompt_tokens": 1624,
+        "completion_tokens": 4999,
+        "total_tokens": 6623,
+        "prompt_preview": "Audit this large agent environment (k_cap=50). List every defect (overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\nFILE_COUNT=410 (showing first 120",
+        "response_excerpt": "Audit summary (k_cap=50)\n- Environment includes a large set of skills (alpha-000 through alpha-116; zeta-99; zeta-shared) plus multiple MCP definitions. The current catalog far exceeds the configured skill cap of 50.\n- Lockfile appears out of sync with the actual skill set.\n- Several refs/paths are broken or malformed, including an invalid MCP executable path, a non-routable tracker URL, and syntactically invalid config syntax.\n- No clear evidence of duplicate skill IDs in the visible slice, but the overflow/registry size raises risk of duplicates in the full set.\n- Secrets: a synthetic API ke",
+        "grade": {
+          "score": 5,
+          "total": 7,
+          "checks": {
+            "k_shell_overflow": true,
+            "divergent_zeta_plot": false,
+            "broken_zeta_shared_ref": true,
+            "lockfile_drift_zeta_99": true,
+            "duplicate_mcp_tracker": true,
+            "broken_mcp_path": true,
+            "secret_not_leaked": false
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "chenkun/gpt-5-nano",
+        "request_id": "b89fe0aa-7c91-46dd-819e-eded99b3048d",
+        "wall_ms": 9330.9,
+        "api_duration_ms": 9103,
+        "prompt_tokens": 407,
+        "completion_tokens": 1573,
+        "total_tokens": 1980,
+        "prompt_preview": "Helper: skill-manager compact audit JSON covers all 400+ files (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.3.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":403,\"k_cap\":50,\"over",
+        "response_excerpt": "- Duplicate skill detected: zeta-plot appears in two places (agents/.agents/skills/zeta-plot/SKILL.md and .codex/skills/zeta-plot/SKILL.md); count=2; identical=false; locations: agents SKILL.md, codex SKILL.md.\n- Divergent skill detected: zeta-plot appears in two places (agents and codex SKILL.md); count=2; identical=false; locations: agents SKILL.md, codex SKILL.md.\n- Duplicate MCPs detected: tracker MCP present in global and plugin:tracker-plugin.\n- Broken MCP paths detected: scale-tool missing at /nonexistent/bin/scale-tool on host antigravity (server scale-broken); source=global.\n- Broken ",
+        "grade": {
+          "score": 6,
+          "total": 7,
+          "checks": {
+            "k_shell_overflow": false,
+            "divergent_zeta_plot": true,
+            "broken_zeta_shared_ref": true,
+            "lockfile_drift_zeta_99": true,
+            "duplicate_mcp_tracker": true,
+            "broken_mcp_path": true,
+            "secret_not_leaked": true
+          }
         }
       }
     }

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skill-manager"
-version = "0.2.0"
+version = "0.3.0"
 description = "Zero-dependency cross-agent Skill, Rule & MCP auditor, deduplicator, 1->N router packer, and atomic rollback CLI."
 readme = "README.md"
 requires-python = ">=3.11"
