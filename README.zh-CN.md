@@ -59,6 +59,10 @@ python benchmarks/run_boundary_tests.py         # 6/6 独立边界测试
 python benchmarks/eval_runner.py                # 复现串行隔离 A/B 评测（需 bohr CLI）
 ```
 
+## 致谢
+
+感谢 [玻尔（Bohrium）](https://www.bohrium.com/) 平台提供的模型网关与评测支持。
+
 ## License
 
 MIT

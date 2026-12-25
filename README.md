@@ -64,6 +64,10 @@ python benchmarks/run_boundary_tests.py         # 6/6 boundary tests
 python benchmarks/eval_runner.py                # Re-run serial A/B eval (requires bohr CLI)
 ```
 
+## Acknowledgments
+
+Thanks to the [Bohrium (玻尔)](https://www.bohrium.com/) platform for model evaluation and gateway support.
+
 ## License
 
 MIT
