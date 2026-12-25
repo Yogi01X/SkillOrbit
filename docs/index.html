@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>skill-manager — Cross-Agent Skill, Rule &amp; MCP Governance</title>
+  <meta name="description" content="Zero-dependency CLI to audit, deduplicate, pack (1->N routers), and safely roll back AI agent Skills, Rules, and MCP servers across Antigravity, Codex CLI, Claude Code, and DSH." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-soft: #ccfbf1;
+      --accent-text: #0f766e;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-alt: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --border: #1f2937;
+        --accent: #14b8a6;
+        --accent-soft: rgba(20, 184, 166, 0.14);
+        --accent-text: #5eead4;
+        --code-bg: #020617;
+        --code-fg: #e2e8f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--accent-text); }
+    .hero { padding: 64px 0 40px; text-align: center; }
+    .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid rgba(20, 184, 166, 0.25);
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 16px; }
+    .subtitle { max-width: 720px; margin: 0 auto 28px; color: var(--muted); font-size: 1.08rem; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.06); }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.55rem; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .lead { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 24px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .kpi-val { font-size: 1.9rem; font-weight: 800; color: var(--accent-text); letter-spacing: -0.03em; }
+    .kpi-label { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .diagram {
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      display: block;
+      margin: 18px 0 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.9rem;
+    }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-alt); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 18px 20px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      border: 1px solid #1e293b;
+    }
+    .note {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 16px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 48px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--accent-text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">skill-manager</a>
+      <nav class="nav-links">
+        <a href="#why">Why</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="https://github.com/Yogi01X/skill-manager">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <div class="badges">
+        <span class="badge">v0.4.0</span>
+        <span class="badge">Zero Dependencies</span>
+        <span class="badge">Python 3.11+</span>
+        <span class="badge">Dry-Run by Default</span>
+        <span class="badge">MIT License</span>
+      </div>
+      <h1>Keep 200+ AI Agent Skills Fast,<br />Conflict-Free, and Within Context Budget</h1>
+      <p class="subtitle">
+        A zero-dependency cross-agent CLI for <strong>Antigravity, Codex CLI, Claude Code, and DSH</strong>.
+        Audit conflicts in milliseconds, pack skill suites into 1→N on-demand routers, redact secrets, and roll back with verified SHA-256 checksums.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Yogi01X/skill-manager">View on GitHub</a>
+        <a class="btn" href="#quickstart">Quick Start</a>
+        <a class="btn" href="https://github.com/Yogi01X/skill-manager/blob/main/README.zh-CN.md">中文文档</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-val">-77.7%</div><div class="kpi-label">Total tokens on Task 1 (8,953 → 1,998)</div></div>
+        <div class="kpi"><div class="kpi-val">7 / 7</div><div class="kpi-label">Recall on 410-file audit (Control: 5/7)</div></div>
+        <div class="kpi"><div class="kpi-val">0 Leaks</div><div class="kpi-label">Secrets redacted deterministically (Control leaked)</div></div>
+        <div class="kpi"><div class="kpi-val">100%</div><div class="kpi-label">SHA-256 verified rollback fidelity</div></div>
+      </div>
+    </section>
+
+    <section id="why">
+      <h2>Why You Need skill-manager</h2>
+      <p class="lead">
+        Modern AI coding agents load skill metadata, rules, and MCP tool schemas into a finite initial context window.
+        Installing dozens of plugins across multiple hosts silently breaks performance, recall, and safety:
+      </p>
+      <div class="card-grid">
+        <div class="card">
+          <h3>1. Catalog Budget Truncation</h3>
+          <p>Active skill indexes overflow and high-value core skills silently disappear from the prompt. <code>skill-manager</code> caps the hot layer and packs cohesive suites into 1→N routers.</p>
+        </div>
+        <div class="card">
+          <h3>2. Heavy Plugins Starving Core Tools</h3>
+          <p>Idle MCP servers with 100+ tool schemas and long always-on rules slow every turn and can crowd out everyday tools. Move low-frequency plugins to Cold (disabled when idle).</p>
+        </div>
+        <div class="card">
+          <h3>3. Cross-Host Drift &amp; Duplicates</h3>
+          <p>Same-name skills diverge across <code>~/.agents</code>, <code>~/.codex</code>, and <code>~/.claude</code>. Uses Unicode NFC + casefold detection; archives identical copies while protecting divergent ones.</p>
+        </div>
+        <div class="card">
+          <h3>4. Broken Relative Refs &amp; Update Drift</h3>
+          <p>Moving skills breaks <code>../*-shared</code> links, and package updates re-create standalone folders. Deterministic checks catch every broken ref and lockfile drift.</p>
+        </div>
+        <div class="card">
+          <h3>5. Costly &amp; Leaky LLM-Only Audits</h3>
+          <p>Asking an LLM to read raw trees burns thousands of tokens, misses defects buried past slice caps, and can echo API keys. Deterministic JSON scans run in ~50–350 ms with secret redaction.</p>
+        </div>
+        <div class="card">
+          <h3>6. Fear of Breaking Your Setup</h3>
+          <p>All mutating commands (<code>pack</code>, <code>dedupe</code>, <code>rollback</code>) default to dry-run. Passing <code>--apply</code> writes timestamped SHA-256 backups before touching a single file.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>4-Layer Context Architecture</h2>
+      <p class="lead">
+        Organize every skill, rule, and plugin by invocation frequency × context cost — without deleting a single capability.
+      </p>
+      <img class="diagram" src="./assets/architecture.svg" alt="4-layer architecture: Core, Hot, Warm, Cold" />
+    </section>
+
+    <section id="benchmarks">
+      <h2>Measured A/B Benchmarks (v0.4.0)</h2>
+      <p class="lead">
+        Serial isolated A/B evaluation executed with <code>bohr chat --model gpt-5-nano --output json</code>.
+        Raw records and sanitized excerpts are committed in <code>benchmarks/results/latest_eval.json</code>.
+      </p>
+      <img class="diagram" src="./assets/benchmark.svg" alt="v0.4.0 Control vs Treatment benchmark chart" />
+
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Control (No Tool)</th>
+            <th>Treatment (<code>--compact</code>)</th>
+            <th>Delta</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Task 1: Conflict Audit</strong> (69 files, 8 checks)</td>
+            <td>8/8 · 38,539 ms · 8,953 tok</td>
+            <td><strong>8/8</strong> · 9,488 ms (CLI: 77.5 ms) · <strong>1,998 tok</strong></td>
+            <td><strong>-77.7% tokens · -75.4% latency</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Task 2: Pack &amp; Rollback</strong> (6 <code>lab-*</code> skills)</td>
+            <td>—</td>
+            <td>232.8 ms · 5 slots saved · 0 broken refs</td>
+            <td><strong>100% SHA-256 restored</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Task 3: Clean Baseline</strong> (8 valid skills)</td>
+            <td>Hedged (paths only) · 5,438 ms · 999 tok (P: 141)</td>
+            <td><strong>CLEAN (0 FP)</strong> · 6,625 ms · 1,179 tok (P: <strong>80</strong>)</td>
+            <td><strong>-43.3% prompt tokens</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Task 4: Scale 400+ Audit</strong> (410 files, 7 checks)</td>
+            <td>5/7 (missed <code>zeta-plot</code>, leaked secret) · 21,450 ms · 7,433 tok</td>
+            <td><strong>7/7</strong> (0 leak) · 7,612 ms (CLI: 349.5 ms) · <strong>2,187 tok</strong></td>
+            <td><strong>+2 recall · -70.6% tokens · -64.5% latency</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">
+        <strong>Honest limitation:</strong> On Task 3 (tiny 8-file clean baseline), the model took slightly more completion reasoning tokens on Treatment (<code>1,099</code> vs <code>858</code>), though Treatment cut <code>prompt_tokens</code> by 43.3% (<code>80</code> vs <code>141</code>) and gave a decisive <code>CLEAN</code> verdict while Control refused to confirm from raw paths alone.
+        Unit tests: <strong>8/8</strong> · Boundary tests: <strong>6/6</strong>.
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quick Start</h2>
+      <pre><code># Run directly with Python 3.11+ (zero external dependencies)
+python -m skill_manager.cli audit --format text
+python -m skill_manager.cli audit --format json --compact --relative-paths
+python -m skill_manager.cli plan --format text
+
+# Or install editable as `skill-manager` / `skillmgr`
+pip install -e .
+skillmgr pack --prefix demo --router demo-suite          # dry-run preview
+skillmgr pack --prefix demo --router demo-suite --apply  # backup + pack
+skillmgr dedupe --apply                                  # archive identical copies only
+skillmgr rollback &lt;backup-dir&gt; --apply                   # SHA-256 verified restore</code></pre>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      MIT License · <a href="https://github.com/Yogi01X/skill-manager">GitHub Repository</a> ·
+      <a href="https://github.com/Yogi01X/skill-manager/blob/main/SKILL.md">SKILL.md</a> ·
+      <a href="https://github.com/Yogi01X/skill-manager/blob/main/SUBMISSION.md">SUBMISSION.md</a> ·
+      <a href="https://github.com/Yogi01X/skill-manager/blob/main/KNOWN-ISSUES.md">KNOWN-ISSUES.md</a>
+    </div>
+  </footer>
+</body>
+</html>

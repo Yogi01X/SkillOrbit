@@ -10,6 +10,12 @@ def compact_audit_payload(report: dict[str, Any]) -> dict[str, Any]:
     """Strip empty issue lists and verbose item arrays for lean LLM consumption."""
     non_empty_issues = {k: v for k, v in (report.get("issues") or {}).items() if v}
     sh = report["shells"]
+    if sh["k_shell"].get("overflow"):
+        non_empty_issues["k_shell_overflow"] = {
+            "hot_skills": sh["k_shell"]["active_skills_count"],
+            "k_cap": sh["k_shell"]["k_cap"],
+            "overflow_by": sh["k_shell"]["overflow_by"],
+        }
     return {
         "v": report["version"],
         "core_rules": sh["nucleus"]["always_on_rules_count"],

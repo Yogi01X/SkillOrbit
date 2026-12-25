@@ -2,30 +2,32 @@
 
 Zero-dependency cross-agent **Skill, Rule & MCP** auditor, deduplicator, `1 → N` router packer, and SHA-256 verified rollback CLI — for **Antigravity, Codex CLI, Claude Code, and DSH**.
 
-[中文文档](./README.zh-CN.md) · [Submission Summary](./SUBMISSION.md) · [Evaluation Report](./docs/EVALUATION.md) · [Known Issues](./KNOWN-ISSUES.md)
+**[Live Pages Site](https://yogi01x.github.io/skill-manager/)** · [中文文档](./README.zh-CN.md) · [Submission Summary](./SUBMISSION.md) · [Evaluation Report](./docs/EVALUATION.md) · [Known Issues](./KNOWN-ISSUES.md)
 
-## Why?
+![4-Layer Context Architecture](./docs/assets/architecture.svg)
 
-When an AI coding environment accumulates 100+ skills and multiple MCP plugins:
+## Why You Need `skill-manager`
 
-1. **Catalog budget truncation:** Active skill indexes overflow and high-value skills silently drop out of context.
-2. **Duplicate & conflicting tools:** Same-name skills drift across `.agents/`, `.codex/`, and `.claude/`, and duplicate MCP servers waste context and risk split auth state.
-3. **Expensive (and leaky) LLM-only audits:** Asking an LLM to scan raw directory trees burns thousands of tokens, misses buried duplicates past context limits, and can leak secret strings in responses.
+| Problem | What Breaks Without Governance | How `skill-manager` Solves It |
+| :--- | :--- | :--- |
+| **Catalog budget truncation** | 150+ skills overflow the prompt index; core skills silently disappear. | Packs `prefix-*` suites into `skill-library/` behind a single `1 → N` router. |
+| **Heavy plugins starving tools** | Idle MCP suites (100+ schemas) & long rules slow turns and crowd out everyday tools. | Tracks enabled/disabled state (`plugin.json` + `config.json`) and flags Cold candidates. |
+| **Cross-host duplicates & drift** | Same-name skills diverge across `.agents/`, `.codex/`, and `.claude/`. | Normalizes via Unicode NFC + `casefold`; archives identical copies, protects divergent ones. |
+| **Broken relative refs & lockfile drift** | Reorganizing breaks `../*-shared` links; updates re-create standalone folders. | Deterministic reference validator and lockfile-drift check catch issues in milliseconds. |
+| **Costly, leaky LLM-only audits** | Raw file dumps burn thousands of tokens, miss deep traps, and can leak secrets. | Compact redacted JSON cuts tokens up to **-77.7%** with **0 secret leaks**. |
 
-`skill-manager` separates capabilities into four transparent layers: **Core Rules (always-on) / Hot Active Skills (budget-capped) / Warm Library (`1 → N` on-demand routers) / Cold Plugins (disabled in `config.json` / `plugin.json` when idle)**.
+## Measured Results (`v0.4.0`, Serial Isolated A/B on `chenkun/gpt-5-nano`)
 
-## Measured Results (`v0.3.0`, Serial Isolated A/B on `chenkun/gpt-5-nano`)
+![v0.4.0 Control vs Treatment Benchmark](./docs/assets/benchmark.svg)
 
-Executed serially in isolated temp directories via `bohr chat --model gpt-5-nano --output json` with `--format json --compact` and sanitized excerpts saved in [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json):
+Full raw records and sanitized excerpts: [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json).
 
 | Task | Control (No Tool) | Treatment (`skill-manager --compact`) | Delta |
 | :--- | ---: | ---: | ---: |
-| **Task 1: Conflict Audit** (69 files, 8 checks) | 8/8 · 28,461 ms · 7,473 tokens | 7/8* · 12,584 ms · 3,298 tokens (CLI: 55.9 ms) | **-55.9% tokens · -55.8% latency** |
-| **Task 2: Pack & Rollback** (6 `lab-*` skills) | — | 202.3 ms · 5 slots saved · 0 broken refs | **100% SHA-256 restored** |
-| **Task 3: Clean Baseline** (8 valid skills) | Unconfirmed · 7,028 ms · 1,292 tokens | **CLEAN (0 FP)** · 4,501 ms · **475 tokens** (P: 80 vs 141) | **-63.2% tokens · -43.3% prompt tokens** |
-| **Task 4: Scale 400+ Audit** (410 files, 7 checks) | 5/7 (missed `zeta-plot` **& leaked secret**) · 18,419 ms · 6,623 tokens | **6/7\*** (caught `zeta-plot`, **0 leak**) · 9,331 ms · **1,980 tokens** (CLI: 351.3 ms) | **-70.1% tokens · -74.9% prompt · -49.3% latency** |
-
-*\*Honest finding from saved `response_excerpt`: in `v0.3.0`, `compact_audit_payload` placed `overflow` at top-level rather than inside `issues`, so `gpt-5-nano` summarized only keys inside `issues` and skipped mentioning `overflow` in prose even though `"overflow": 13` / `"overflow": 353` was present in the JSON.*
+| **Task 1: Conflict Audit** (69 files, 8 checks) | 8/8 · 38,539 ms · 8,953 tokens | **8/8** · 9,488 ms (CLI: 77.5 ms) · **1,998 tokens** | **-77.7% tokens · -75.4% latency** |
+| **Task 2: Pack & Rollback** (6 `lab-*` skills) | — | 232.8 ms · 5 slots saved · 0 broken refs | **100% SHA-256 restored** |
+| **Task 3: Clean Baseline** (8 valid skills) | Hedged · 5,438 ms · 999 tok (P: 141) | **CLEAN (0 FP)** · 6,625 ms · 1,179 tok (P: **80**) | **-43.3% prompt tokens** |
+| **Task 4: Scale 400+ Audit** (410 files, 7 checks) | 5/7 (missed `zeta-plot`, **leaked secret**) · 21,450 ms · 7,433 tok | **7/7 (0 leak)** · 7,612 ms (CLI: 349.5 ms) · **2,187 tok** | **+2 recall · -70.6% tokens · -64.5% latency** |
 
 ## Quick Start
 
@@ -39,16 +41,6 @@ python -m skill_manager.cli plan --format text
 pip install -e .
 skillmgr audit --format md --relative-paths
 ```
-
-## Commands
-
-| Command | Default | Description |
-| :--- | :--- | :--- |
-| `skillmgr audit [--format text\|md\|json] [--compact] [--k-cap 50] [--relative-paths]` | Read-only | Classify Core/Hot/Warm/Cold layers (respects both `plugin.json` and Antigravity `config.json` `enabled: false`); detect duplicates (Unicode NFC + `casefold`), divergent copies, frontmatter errors, JSON/TOML syntax errors, duplicate MCPs, broken local MCP executables, broken `../*-shared` refs, and lockfile drift. |
-| `skillmgr plan [--format text\|md\|json] [--compact] [--k-cap 50]` | Read-only | Recommend `pack`, `dedupe`, `manual-merge`, and `disable-to-m-shell` actions. |
-| `skillmgr pack --prefix <p> [--router <name>] [--apply]` | Dry-run | Move `~/.agents/skills/<p>-*` into `~/.agents/skill-library/<p>/` (preserving sibling relative refs) and generate a host-agnostic `SKILL.md` router. |
-| `skillmgr dedupe [--apply]` | Dry-run | Archive identical secondary copies in `~/.codex/skills` / `~/.claude/skills` when `~/.agents/skills` holds the canonical copy. Divergent copies are **never** auto-deleted. |
-| `skillmgr rollback <backup-dir> [--apply]` | Dry-run | Verify backup SHA-256 checksums and restore files/directories atomically. |
 
 ## Verification Suites
 

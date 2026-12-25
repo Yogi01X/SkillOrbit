@@ -185,6 +185,13 @@ class TestSkillManager(unittest.TestCase):
             self.assertEqual(parsed["issues"], {})
             self.assertEqual(parsed["hot_skills"], 1)
 
+            # Verify k_shell_overflow is surfaced inside issues when active > k_cap
+            _write_skill(home / ".agents" / "skills", "clean-2", "Clean 2")
+            overflow_report = analyze(home, k_cap=1)
+            overflow_compact = json.loads(render_audit(overflow_report, fmt="json", compact=True))
+            self.assertIn("k_shell_overflow", overflow_compact["issues"])
+            self.assertEqual(overflow_compact["issues"]["k_shell_overflow"]["overflow_by"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

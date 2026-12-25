@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" role="img" aria-label="skill-manager v0.4.0 Control vs Treatment Benchmark">
+  <rect width="920" height="360" rx="18" fill="#0f172a"/>
+  <text x="460" y="38" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="20" font-weight="700">v0.4.0 Serial Isolated A/B Benchmark (chenkun/gpt-5-nano)</text>
+  <text x="460" y="60" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12.5">Exact measured values · Control (raw files, no tool) vs Treatment (skill-manager --compact)</text>
+
+  <!-- Legend -->
+  <rect x="330" y="76" width="14" height="14" rx="3" fill="#64748b"/>
+  <text x="351" y="88" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Control (No Tool)</text>
+  <rect x="478" y="76" width="14" height="14" rx="3" fill="#14b8a6"/>
+  <text x="499" y="88" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Treatment (skill-manager)</text>
+
+  <!-- Panel 1: Total Tokens -->
+  <rect x="36" y="106" width="410" height="222" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="56" y="132" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="14" font-weight="700">Total Tokens (lower is better)</text>
+
+  <!-- Task 1 Tokens -->
+  <text x="56" y="164" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 1 · 69 files (8 checks)</text>
+  <rect x="56" y="172" width="290" height="18" rx="4" fill="#64748b"/>
+  <text x="354" y="185" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">8,953</text>
+  <rect x="56" y="195" width="65" height="18" rx="4" fill="#14b8a6"/>
+  <text x="129" y="208" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">1,998 (-77.7%)</text>
+
+  <!-- Task 4 Tokens -->
+  <text x="56" y="246" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 4 · 410 files (7 checks)</text>
+  <rect x="56" y="254" width="241" height="18" rx="4" fill="#64748b"/>
+  <text x="305" y="267" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">7,433</text>
+  <rect x="56" y="277" width="71" height="18" rx="4" fill="#14b8a6"/>
+  <text x="135" y="290" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">2,187 (-70.6%)</text>
+
+  <!-- Panel 2: End-to-End Latency -->
+  <rect x="474" y="106" width="410" height="222" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="494" y="132" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="14" font-weight="700">End-to-End Latency (seconds, lower is better)</text>
+
+  <!-- Task 1 Latency -->
+  <text x="494" y="164" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 1 · 69 files (CLI: 77.5 ms)</text>
+  <rect x="494" y="172" width="290" height="18" rx="4" fill="#64748b"/>
+  <text x="792" y="185" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">38.5s</text>
+  <rect x="494" y="195" width="71" height="18" rx="4" fill="#14b8a6"/>
+  <text x="573" y="208" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">9.5s (-75.4%)</text>
+
+  <!-- Task 4 Latency -->
+  <text x="494" y="246" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Task 4 · 410 files (CLI: 349.5 ms)</text>
+  <rect x="494" y="254" width="161" height="18" rx="4" fill="#64748b"/>
+  <text x="663" y="267" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">21.5s</text>
+  <rect x="494" y="277" width="57" height="18" rx="4" fill="#14b8a6"/>
+  <text x="559" y="290" fill="#5eead4" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700">7.6s (-64.5%)</text>
+
+  <!-- Bottom note strip -->
+  <text x="460" y="346" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11.5">Task 1 Recall: 8/8 vs 8/8  ·  Task 4 Recall (410 files): Control 5/7 (secret leaked) vs Treatment 7/7 (0 leak)  ·  Task 2 Rollback: 100% SHA-256</text>
+</svg>

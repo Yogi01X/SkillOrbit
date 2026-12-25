@@ -131,7 +131,7 @@ def _build_control_snapshot(home: Path, max_files: int = 120) -> str:
 
 def run_eval(model: str) -> dict[str, Any]:
     results: dict[str, Any] = {
-        "version": "0.3.0",
+        "version": "0.4.0",
         "model_requested": model,
         "protocol": "serial_isolated_ab_control_then_treatment_compact_json",
         "cooldown_sec": 2,

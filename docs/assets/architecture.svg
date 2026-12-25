@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" role="img" aria-label="skill-manager 4-layer architecture: Core, Hot, Warm, Cold">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="hotGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <linearGradient id="warmGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="coldGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="920" height="380" rx="18" fill="url(#bg)"/>
+  <text x="460" y="42" text-anchor="middle" fill="#f8fafc" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="22" font-weight="700">skill-manager — 4-Layer Context Architecture</text>
+  <text x="460" y="66" text-anchor="middle" fill="#94a3b8" font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13">Keep every capability intact · Zero truncation · Zero secret leakage · SHA-256 rollback</text>
+
+  <!-- Layer 1: Core -->
+  <rect x="44" y="96" width="832" height="58" rx="12" fill="#1e293b" stroke="#3b82f6" stroke-width="1.8"/>
+  <rect x="44" y="96" width="166" height="58" rx="12" fill="url(#coreGrad)"/>
+  <text x="127" y="122" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="700">CORE (Nucleus)</text>
+  <text x="127" y="140" text-anchor="middle" fill="#dbeafe" font-family="system-ui,sans-serif" font-size="11">Always Active</text>
+  <text x="232" y="122" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="13.5" font-weight="600">Minimal Always-On Rules &amp; Routing Policy</text>
+  <text x="232" y="141" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Tool selection rules, verified paths, cold-plugin wake-up hints · No redundant rules</text>
+
+  <!-- Layer 2: Hot -->
+  <rect x="44" y="168" width="832" height="58" rx="12" fill="#1e293b" stroke="#14b8a6" stroke-width="1.8"/>
+  <rect x="44" y="168" width="166" height="58" rx="12" fill="url(#hotGrad)"/>
+  <text x="127" y="194" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="700">HOT (K-Shell)</text>
+  <text x="127" y="212" text-anchor="middle" fill="#ccfbf1" font-family="system-ui,sans-serif" font-size="11">Cap ≤ 50 slots</text>
+  <text x="232" y="194" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="13.5" font-weight="600">High-Frequency Standalone Skills &amp; 1→N Routers</text>
+  <text x="232" y="213" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Single source of truth (~/.agents/skills/) · Identical duplicates archived cleanly</text>
+
+  <!-- Layer 3: Warm -->
+  <rect x="44" y="240" width="832" height="58" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="44" y="240" width="166" height="58" rx="12" fill="url(#warmGrad)"/>
+  <text x="127" y="266" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="700">WARM (L-Shell)</text>
+  <text x="127" y="284" text-anchor="middle" fill="#fef3c7" font-family="system-ui,sans-serif" font-size="11">Auto On-Demand</text>
+  <text x="232" y="266" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="13.5" font-weight="600">skill-library/&lt;group&gt;/ Sub-Skills &amp; Project Overrides</text>
+  <text x="232" y="285" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Relative sibling refs (../shared/) preserved · Read 1 target SKILL.md only when matched</text>
+
+  <!-- Layer 4: Cold -->
+  <rect x="44" y="312" width="832" height="50" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.6"/>
+  <rect x="44" y="312" width="166" height="50" rx="12" fill="url(#coldGrad)"/>
+  <text x="127" y="335" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" font-weight="700">COLD (M-Shell)</text>
+  <text x="127" y="352" text-anchor="middle" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11">Disabled When Idle</text>
+  <text x="232" y="335" fill="#f1f5f9" font-family="system-ui,sans-serif" font-size="13.5" font-weight="600">Heavy / Low-Frequency Plugins &amp; Large MCP Suites</text>
+  <text x="232" y="352" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Tracked read-only via plugin.json + config.json · Toggle on demand, zero idle token cost</text>
+</svg>
