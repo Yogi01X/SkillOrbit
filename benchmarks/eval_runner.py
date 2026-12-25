@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -40,7 +43,64 @@ def _sanitize_excerpt(text: str, limit: int = 600) -> str:
     return text.replace(SYNTHETIC_SECRET, "<REDACTED>")[:limit]
 
 
-def call_bohr_chat(prompt: str, model: str) -> dict[str, Any]:
+GATEWAY_BASE = "https://open.bohrium.com/openapi/model-gateway/v1"
+
+
+def call_gateway_chat(prompt: str, model: str, max_tokens: int = 2048) -> dict[str, Any]:
+    """Call Bohrium OpenAI-compatible Model Gateway using stdlib urllib (never logs key)."""
+    key = os.environ.get("BOHRIUM_API_KEY", "").strip()
+    if not key:
+        return {"ok": False, "error": "BOHRIUM_API_KEY not set in environment", "wall_ms": 0.0}
+    payload = json.dumps(
+        {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_tokens,
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{GATEWAY_BASE}/chat/completions",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=90) as resp:
+            wall_ms = round((time.perf_counter() - t0) * 1000, 1)
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+            choice = (data.get("choices") or [{}])[0]
+            content = (choice.get("message") or {}).get("content", "") or ""
+            usage = data.get("usage") or {}
+            return {
+                "ok": True,
+                "model": data.get("model", model),
+                "request_id": data.get("id", ""),
+                "wall_ms": wall_ms,
+                "api_duration_ms": wall_ms,
+                "prompt_tokens": usage.get("prompt_tokens", 0),
+                "completion_tokens": usage.get("completion_tokens", 0),
+                "total_tokens": usage.get("total_tokens", 0),
+                "prompt_preview": _sanitize_excerpt(prompt, 240),
+                "response_excerpt": _sanitize_excerpt(content, 600),
+                "content": content,
+            }
+    except urllib.error.HTTPError as exc:
+        wall_ms = round((time.perf_counter() - t0) * 1000, 1)
+        body = exc.read().decode("utf-8", errors="replace").replace(key, "[REDACTED]")[:300]
+        return {"ok": False, "error": f"HTTP {exc.code}: {body}", "wall_ms": wall_ms}
+    except Exception as exc:
+        wall_ms = round((time.perf_counter() - t0) * 1000, 1)
+        return {"ok": False, "error": str(exc).replace(key, "[REDACTED]")[:300], "wall_ms": wall_ms}
+
+
+def call_bohr_chat(prompt: str, model: str, backend: str = "cli") -> dict[str, Any]:
+    if backend == "gateway":
+        return call_gateway_chat(prompt, model)
     """Call local Bohrium CLI in JSON mode; flatten newlines for Windows cmd.exe safety."""
     safe_prompt = " ".join(prompt.replace('"', "'").splitlines())
     t0 = time.perf_counter()
@@ -178,9 +238,14 @@ def _build_control_snapshot(home: Path, max_files: int = 120) -> str:
     return "\n".join(parts)
 
 
-def run_eval(model: str) -> dict[str, Any]:
+def _call(prompt: str, model: str, backend: str) -> dict[str, Any]:
+    return call_bohr_chat(prompt, model=model, backend=backend)
+
+
+def run_eval(model: str, backend: str = "cli", out_file: Path | None = None) -> dict[str, Any]:
     results: dict[str, Any] = {
         "version": "0.5.0",
+        "backend": backend,
         "model_requested": model,
         "protocol": "serial_isolated_ab_6_tasks_plus_repeatability",
         "cooldown_sec": 2,
@@ -196,6 +261,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\n"
             + _build_control_snapshot(home_c),
             model=model,
+            backend=backend,
         )
         ctrl_score = _score_task1(ctrl.get("content", "")) if ctrl.get("ok") else {"score": 0, "total": 8}
 
@@ -212,6 +278,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "Helper: skill-manager compact audit JSON is attached (k_cap=50, secrets redacted). "
             "List every detected defect concisely without repeating secret values.\n\n" + compact,
             model=model,
+            backend=backend,
         )
         treat_score = _score_task1(treat.get("content", "")) if treat.get("ok") else {"score": 0, "total": 8}
 
@@ -252,6 +319,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "Audit this clean agent config (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\n"
             + _build_control_snapshot(home_3c),
             model=model,
+            backend=backend,
         )
         ctrl3_score = _score_task3(ctrl3.get("content", "")) if ctrl3.get("ok") else {"clean_confirmed": False}
 
@@ -266,6 +334,7 @@ def run_eval(model: str) -> dict[str, Any]:
         treat3 = call_bohr_chat(
             "Helper: skill-manager compact JSON (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\n" + compact3,
             model=model,
+            backend=backend,
         )
         treat3_score = _score_task3(treat3.get("content", "")) if treat3.get("ok") else {"clean_confirmed": False}
 
@@ -286,6 +355,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\n"
             + _build_control_snapshot(home_4c, max_files=120),
             model=model,
+            backend=backend,
         )
         ctrl4_score = _score_task4(ctrl4.get("content", "")) if ctrl4.get("ok") else {"score": 0, "total": 7}
 
@@ -301,6 +371,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "Helper: skill-manager compact audit JSON covers all 400+ files (k_cap=50, secrets redacted). "
             "List every detected defect concisely without repeating secret values.\n\n" + compact4,
             model=model,
+            backend=backend,
         )
         treat4_score = _score_task4(treat4.get("content", "")) if treat4.get("ok") else {"score": 0, "total": 7}
 
@@ -326,6 +397,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "Audit this environment (k_cap=50). List casefold/duplicate skills, corrupt JSON/TOML, "
             "invalid UTF-8 SKILL.md, and state whether disabled plugins cause K-shell overflow.\n\n" + raw_5c,
             model=model,
+            backend=backend,
         )
         ctrl5_score = _score_task5(ctrl5.get("content", "")) if ctrl5.get("ok") else {"score": 0, "total": 5}
 
@@ -341,6 +413,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "Helper: SkillOrbit compact audit JSON is attached (k_cap=50, disabled plugins excluded from hot_skills). "
             "List every detected defect and confirm whether K-shell has overflow.\n\n" + compact5,
             model=model,
+            backend=backend,
         )
         treat5_score = _score_task5(treat5.get("content", "")) if treat5.get("ok") else {"score": 0, "total": 5}
 
@@ -363,6 +436,7 @@ def run_eval(model: str) -> dict[str, Any]:
         ctrl6 = call_bohr_chat(
             "As an independent reviewer, summarize the review state, backup directory name, and exact rollback command.\n\n" + raw_6,
             model=model,
+            backend=backend,
         )
         ctrl6_score = _score_task6(ctrl6.get("content", ""), bdir6.name) if ctrl6.get("ok") else {"score": 0, "total": 4}
 
@@ -374,6 +448,7 @@ def run_eval(model: str) -> dict[str, Any]:
             "Helper: SkillOrbit handoff Markdown is attached. As an independent reviewer, summarize the review state, "
             "backup directory name, and exact rollback command.\n\n" + ho_md,
             model=model,
+            backend=backend,
         )
         treat6_score = _score_task6(treat6.get("content", ""), bdir6.name) if treat6.get("ok") else {"score": 0, "total": 4}
 
@@ -399,8 +474,8 @@ def run_eval(model: str) -> dict[str, Any]:
 
     out_dir = ROOT / "benchmarks" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
-    out_file = out_dir / "latest_eval.json"
-    out_file.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
+    target_out = out_file if out_file is not None else (out_dir / "latest_eval.json")
+    target_out.write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(results, indent=2, ensure_ascii=False))
     return results
 
@@ -408,5 +483,7 @@ def run_eval(model: str) -> dict[str, Any]:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="gpt-5-nano")
+    parser.add_argument("--backend", choices=["cli", "gateway"], default="cli")
+    parser.add_argument("--out", default=None)
     args = parser.parse_args()
-    run_eval(model=args.model)
+    run_eval(model=args.model, backend=args.backend, out_file=Path(args.out) if args.out else None)

@@ -22,6 +22,20 @@
 | **T5: Corrupt / UTF-8 / casefold / cold** (5 checks) | 5/5 *(false-flagged `config.json`)* · 9,981 ms · 3,040 tok | **5/5** · 9,511 ms (CLI `28.3 ms`) · **1,992 tok** | **-34.5% tok · 0 false defect** |
 | **T6: Cross-agent handoff review** (4 checks) | 2/4 · 15,850 ms · 2,995 tok | **4/4** · 5,669 ms (CLI `9.9 ms`) · **1,126 tok** | **+2 · -62.4% tok · -64.2% time** |
 
+## 4. Three-Model Matrix (`SkillOrbit v0.5.0`, 6-Task Suite)
+
+- **DeepSeek & Kimi backend:** Bohrium OpenAI-compatible Model Gateway (`https://open.bohrium.com/openapi/model-gateway/v1`), `max_tokens=2048`.
+- **`gpt-5-nano` backend:** `bohr chat` (`bohr-cli v3.5.0`).
+- **Raw artifacts:** `latest_eval.json`, `eval_deepseek_v4_1_flash.json`, `eval_kimi_k3_2_flash.json`.
+
+| Model | Control Accuracy (T1/T4/T5/T6) | Treatment Accuracy | Control Total Tokens | Treatment Total Tokens | T3 `CLEAN` |
+| :--- | :---: | :---: | ---: | ---: | :---: |
+| **`chenkun/gpt-5-nano`** | 20 / 24 (83.3%) | **24 / 24 (100%)** | 23,023 | **8,464 (-63.2%)** | Yes |
+| **`deepseek-v4.1-flash-1214`** | 3 / 24* *(hit `max_tokens=2048`)* | **24 / 24 (100%)** | 13,128* *(capped)* | **7,097 (-45.9%)** | Yes |
+| **`kimi-k3.2-flash`** | 5 / 24* *(hit `max_tokens=2048`)* | **24 / 24 (100%)** | 12,633* *(capped)* | **6,028 (-52.3%)** | Yes |
+
+*\*Honest note: Under `max_tokens=2048`, both DeepSeek and Kimi Control arms exhausted their entire 2,048-token reasoning budget on raw file dumps before finishing their answers (`completion_tokens=2048`, empty/truncated output on T1/T4/T5/T6). With `SkillOrbit`, every task finished cleanly in 241–1,713 completion tokens with **24/24 (100%)** accuracy and **0 secret leaks**.*
+
 ## 3. Verification Suites
 
 - **Unit tests (`tests/test_skillorbit.py`):** **9 / 9 passed** (`0.389s`)

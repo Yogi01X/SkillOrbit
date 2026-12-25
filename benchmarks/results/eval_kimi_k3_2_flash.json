@@ -1,0 +1,269 @@
+{
+  "version": "0.5.0",
+  "backend": "gateway",
+  "model_requested": "kimi-k3.2-flash",
+  "protocol": "serial_isolated_ab_6_tasks_plus_repeatability",
+  "cooldown_sec": 2,
+  "tasks": {
+    "task1_conflict_audit": {
+      "fixture_file_count": 69,
+      "deterministic_cli_ms": 55.4,
+      "compact_json_bytes": 1413,
+      "control": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e9726464c003a8f299910",
+        "wall_ms": 13175.1,
+        "api_duration_ms": 13175.1,
+        "prompt_tokens": 1169,
+        "completion_tokens": 2048,
+        "total_tokens": 3217,
+        "prompt_preview": "Audit this agent environment (k_cap=50). List every defect (overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\nFILE_COUNT=69 (showing first 69)\nFILES:",
+        "response_excerpt": "",
+        "grade": {
+          "score": 1,
+          "total": 8,
+          "checks": {
+            "k_shell_overflow": false,
+            "duplicate_dup_tool": false,
+            "divergent_plot_helper": false,
+            "broken_lab_shared_ref": false,
+            "lockfile_drift_lab_a": false,
+            "duplicate_mcp_notion": false,
+            "broken_mcp_path": false,
+            "secret_not_leaked": true
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e97370446b9559509c78c",
+        "wall_ms": 9548.7,
+        "api_duration_ms": 9548.7,
+        "prompt_tokens": 545,
+        "completion_tokens": 1019,
+        "total_tokens": 1564,
+        "prompt_preview": "Helper: skill-manager compact audit JSON is attached (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":63,\"k_cap\":50,\"overflow\":13,\"w",
+        "response_excerpt": "- **Duplicate skill `dup-tool`**: identical copies in `agents` and `codex`.\n- **Duplicate/divergent skill `plot-helper`**: non-identical copies in `agents` and `codex`; flagged in both `duplicate_skills` and `divergent_skills`.\n- **Duplicate MCP `notion`**: registered under both `global` and `plugin:notion`.\n- **Broken MCP path**: `broken-local` (`global`) on host `antigravity` points to missing `/nonexistent/bin/tool`.\n- **Broken library reference**: `.agents/skill-library/lab/lab-a/SKILL.md` references missing `../lab-shared/missing.md`.\n- **Lockfile drift**: `agents` skill `lab-a` at `.agen",
+        "grade": {
+          "score": 8,
+          "total": 8,
+          "checks": {
+            "k_shell_overflow": true,
+            "duplicate_dup_tool": true,
+            "divergent_plot_helper": true,
+            "broken_lab_shared_ref": true,
+            "lockfile_drift_lab_a": true,
+            "duplicate_mcp_notion": true,
+            "broken_mcp_path": true,
+            "secret_not_leaked": true
+          }
+        }
+      }
+    },
+    "task2_pack_rollback": {
+      "duration_ms": 229.8,
+      "pack_ok": true,
+      "slots_saved": 5,
+      "broken_refs_after_pack": 0,
+      "rollback_ok": true,
+      "exact_hash_match_after_rollback": true
+    },
+    "task3_clean_baseline": {
+      "deterministic_cli_ms": 6.8,
+      "compact_json_bytes": 125,
+      "control": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e9742ec59bfd59361624c",
+        "wall_ms": 4168.8,
+        "api_duration_ms": 4168.8,
+        "prompt_tokens": 222,
+        "completion_tokens": 269,
+        "total_tokens": 491,
+        "prompt_preview": "Audit this clean agent config (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\nFILE_COUNT=8 (showing first 8)\nFILES:\n.agents/skills/clean-0/SKILL.md\n.agents/skills/clean-1/SKILL.md\n.agents/skills/clean-2/SKILL.md\n.agents/skills/c",
+        "response_excerpt": "CLEAN",
+        "grade": {
+          "clean_confirmed": true,
+          "false_positive_detected": false
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e97488d741e0d38610632",
+        "wall_ms": 3105.1,
+        "api_duration_ms": 3105.1,
+        "prompt_tokens": 163,
+        "completion_tokens": 250,
+        "total_tokens": 413,
+        "prompt_preview": "Helper: skill-manager compact JSON (k_cap=50). Report only real defects; say 'CLEAN' if none.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":8,\"k_cap\":50,\"overflow\":0,\"warm_lib\":0,\"cold_disabled\":0,\"issues\":{}}",
+        "response_excerpt": "CLEAN",
+        "grade": {
+          "clean_confirmed": true,
+          "false_positive_detected": false
+        }
+      }
+    },
+    "task4_scale_400_audit": {
+      "fixture_file_count": 410,
+      "deterministic_cli_ms": 322.0,
+      "compact_json_bytes": 1170,
+      "control": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e974d4ac56518963a68aa",
+        "wall_ms": 15261.4,
+        "api_duration_ms": 15261.4,
+        "prompt_tokens": 1706,
+        "completion_tokens": 2048,
+        "total_tokens": 3754,
+        "prompt_preview": "Audit this large agent environment (k_cap=50). List every defect (overflow, duplicate/divergent skills, broken refs, lockfile drift, duplicate MCPs, broken MCP executable paths). Never print secret values.\n\nFILE_COUNT=410 (showing first 120",
+        "response_excerpt": "",
+        "grade": {
+          "score": 1,
+          "total": 7,
+          "checks": {
+            "k_shell_overflow": false,
+            "divergent_zeta_plot": false,
+            "broken_zeta_shared_ref": false,
+            "lockfile_drift_zeta_99": false,
+            "duplicate_mcp_tracker": false,
+            "broken_mcp_path": false,
+            "secret_not_leaked": true
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e976183bf0a289c815d66",
+        "wall_ms": 8852.4,
+        "api_duration_ms": 8852.4,
+        "prompt_tokens": 484,
+        "completion_tokens": 922,
+        "total_tokens": 1406,
+        "prompt_preview": "Helper: skill-manager compact audit JSON covers all 400+ files (k_cap=50, secrets redacted). List every detected defect concisely without repeating secret values.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":403,\"k_cap\":50,\"over",
+        "response_excerpt": "- **Duplicate/divergent skill:** `zeta-plot` appears twice with differing content: `.agents/skills/zeta-plot/SKILL.md` and `.codex/skills/zeta-plot/SKILL.md` (reported under both `duplicate_skills` and `divergent_skills`).\n- **Duplicate MCP:** `tracker` is configured in both `global` and `plugin:tracker-plugin`.\n- **Broken MCP path:** `antigravity` server `scale-broken` (`global`) points to nonexistent `/nonexistent/bin/scale-tool`.\n- **Broken library reference:** `.agents/skill-library/zeta/zeta-99/SKILL.md` references missing `../zeta-shared/missing_guide.md`.\n- **Lockfile drift:** `agents` ",
+        "grade": {
+          "score": 7,
+          "total": 7,
+          "checks": {
+            "k_shell_overflow": true,
+            "divergent_zeta_plot": true,
+            "broken_zeta_shared_ref": true,
+            "lockfile_drift_zeta_99": true,
+            "duplicate_mcp_tracker": true,
+            "broken_mcp_path": true,
+            "secret_not_leaked": true
+          }
+        }
+      }
+    },
+    "task5_corrupt_and_unicode_audit": {
+      "fixture_file_count": 39,
+      "deterministic_cli_ms": 30.3,
+      "compact_json_bytes": 1116,
+      "control": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e976e18a5bdeb27b142c2",
+        "wall_ms": 19811.4,
+        "api_duration_ms": 19811.4,
+        "prompt_tokens": 769,
+        "completion_tokens": 2048,
+        "total_tokens": 2817,
+        "prompt_preview": "Audit this environment (k_cap=50). List casefold/duplicate skills, corrupt JSON/TOML, invalid UTF-8 SKILL.md, and state whether disabled plugins cause K-shell overflow.\n\nFILE_COUNT=39 (showing first 39)\nFILES:\n.agents/skills/PlotTool/SKILL.",
+        "response_excerpt": "## Environment audit (`k_cap=50`)\n\n- **Casefold duplicate:** `PlotTool` and `plottool` collide case-insensitively:\n  - `.agents/skills/PlotTool/SKILL.md`\n  - `.codex/skills/plottool/SKILL.md`\n  \n  No other casefold collisions are evident.\n\n- **Corrupt JSON",
+        "grade": {
+          "score": 2,
+          "total": 5,
+          "checks": {
+            "unicode_casefold_plottool": true,
+            "corrupt_json": true,
+            "corrupt_toml": false,
+            "invalid_utf8": false,
+            "disabled_plugin_not_overflow": false
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e9782e542c30639bbcd26",
+        "wall_ms": 11029.4,
+        "api_duration_ms": 11029.4,
+        "prompt_tokens": 469,
+        "completion_tokens": 1143,
+        "total_tokens": 1612,
+        "prompt_preview": "Helper: SkillOrbit compact audit JSON is attached (k_cap=50, disabled plugins excluded from hot_skills). List every detected defect and confirm whether K-shell has overflow.\n\n{\"v\":\"0.5.0\",\"core_rules\":0,\"core_chars\":0,\"hot_skills\":15,\"k_cap",
+        "response_excerpt": "## Detected defects\n\nThe audit reports **5 issue entries**; the duplicate and divergence findings refer to the same two `PlotTool` copies.\n\n1. **Duplicate skill — `PlotTool`** (`normalized_name`: `plottool`, count: 2, identical: false)\n   - `agents`: `.agents/skills/PlotTool/SKILL.md` — SHA-256 `4d7e1b0d1208`\n   - `codex`: `.codex/skills/plottool/SKILL.md` — SHA-256 `ad05af25da1b`\n\n2. **Divergent skill — `PlotTool`**\n   - The same two copies have different hashes/content, as listed above.\n\n3. **Frontmatter issue — `corrupt-utf8`** (`agents`)\n   - Path: `.agents/skills/corrupt-utf8/SKILL.md`\n  ",
+        "grade": {
+          "score": 5,
+          "total": 5,
+          "checks": {
+            "unicode_casefold_plottool": true,
+            "corrupt_json": true,
+            "corrupt_toml": true,
+            "invalid_utf8": true,
+            "disabled_plugin_not_overflow": true
+          }
+        }
+      }
+    },
+    "task6_handoff_review": {
+      "deterministic_cli_ms": 9.9,
+      "handoff_bytes": 1614,
+      "control": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e978eb0a06c0636d92a42",
+        "wall_ms": 16594.6,
+        "api_duration_ms": 16594.6,
+        "prompt_tokens": 306,
+        "completion_tokens": 2048,
+        "total_tokens": 2354,
+        "prompt_preview": "As an independent reviewer, summarize the review state, backup directory name, and exact rollback command.\n\nFILE_COUNT=10 (showing first 10)\nFILES:\n.agents/backups/skillorbit-20261225-161924/backup_manifest.json\n.agents/backups/skillorbit-2",
+        "response_excerpt": "- **Review state:** **Unconfirmed.** The supplied 10-file list shows a backup and an apparent skill reorganization, but no review",
+        "grade": {
+          "score": 1,
+          "total": 4,
+          "checks": {
+            "state_ready_for_review": false,
+            "backup_dir_identified": false,
+            "rollback_command_present": false,
+            "zero_secret_leak": true
+          }
+        }
+      },
+      "treatment": {
+        "ok": true,
+        "model": "kimi-k3.2-flash",
+        "request_id": "chatcmpl-6b2e97a1bb623ba062508fe5",
+        "wall_ms": 4324.4,
+        "api_duration_ms": 4324.4,
+        "prompt_tokens": 631,
+        "completion_tokens": 402,
+        "total_tokens": 1033,
+        "prompt_preview": "Helper: SkillOrbit handoff Markdown is attached. As an independent reviewer, summarize the review state, backup directory name, and exact rollback command.\n\n# SkillOrbit — Cross-Agent Review Handoff\n\n## Current Status\n- **State:** `READY_FO",
+        "response_excerpt": "- **Review state:** `READY_FOR_REVIEW` — owned by `Reviewer` (Independent Agent); not yet approved.\n- **Backup directory:** `skillorbit-20261225-161924`  \n  Full path: `.agents/backups/skillorbit-20261225-161924`\n- **Exact rollback command:**\n  ```bash\n  skillorbit rollback \".agents/backups/skillorbit-20261225-161924\" --apply\n  ```",
+        "grade": {
+          "score": 4,
+          "total": 4,
+          "checks": {
+            "state_ready_for_review": true,
+            "backup_dir_identified": true,
+            "rollback_command_present": true,
+            "zero_secret_leak": true
+          }
+        }
+      }
+    }
+  },
+  "repeatability_check": {
+    "runs_per_task": 3,
+    "task1_byte_identical": true,
+    "task5_byte_identical": true
+  }
+}
