@@ -3,21 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SkillOrbit — Cross-Agent Skill, Rule &amp; MCP Governance</title>
-  <meta name="description" content="Zero-dependency CLI to audit, deduplicate, pack (1->N routers), hand off, and safely roll back AI agent Skills, Rules, and MCP servers across Antigravity, Codex CLI, Claude Code, and DSH." />
+  <title>SkillOrbit — Keep AI Agent Skills Fast &amp; Conflict-Free</title>
+  <meta name="description" content="Zero-dependency CLI to audit, deduplicate, pack, hand off, and roll back AI agent skills, rules, and MCP servers." />
   <style>
     :root {
       color-scheme: light dark;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
+      --bg: #ffffff;
+      --surface: #f8fafc;
       --text: #0f172a;
       --muted: #475569;
       --border: #e2e8f0;
       --green: #16a34a;
       --green-hover: #15803d;
-      --green-soft: #dcfce7;
-      --green-text: #166534;
+      --green-text: #15803d;
       --code-bg: #0f172a;
       --code-fg: #e2e8f0;
     }
@@ -25,14 +23,12 @@
       :root {
         --bg: #0b1120;
         --surface: #111827;
-        --surface-alt: #1e293b;
         --text: #f1f5f9;
         --muted: #94a3b8;
-        --border: #1f2937;
+        --border: #1e293b;
         --green: #22c55e;
         --green-hover: #16a34a;
-        --green-soft: rgba(34, 197, 94, 0.14);
-        --green-text: #86efac;
+        --green-text: #4ade80;
         --code-bg: #020617;
         --code-fg: #e2e8f0;
       }
@@ -41,191 +37,84 @@
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
     }
-    a:focus-visible, button:focus-visible {
-      outline: 3px solid var(--green);
-      outline-offset: 2px;
-    }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-    header {
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+    .container { max-width: 840px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); }
     .nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 62px;
+      height: 60px;
       gap: 16px;
-      flex-wrap: wrap;
-      padding: 8px 0;
     }
-    .brand {
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      color: var(--text);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 999px;
-      background: var(--green);
-      display: inline-block;
-    }
-    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 0.9rem; }
-    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
-    .nav-links a:hover { color: var(--green-text); }
+    .brand { font-weight: 800; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.9rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 18px;
-      border-radius: 10px;
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.92rem;
       font-weight: 600;
-      font-size: 0.94rem;
       text-decoration: none;
       border: 1px solid var(--border);
       color: var(--text);
-      background: var(--surface);
+      background: transparent;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
     }
-    .btn:hover { background: var(--surface-alt); }
-    .btn-sm { padding: 6px 13px; font-size: 0.84rem; border-radius: 8px; }
-    .btn-green {
-      background: var(--green);
-      color: #ffffff;
-      border-color: var(--green);
-    }
+    .btn:hover { background: var(--surface); }
+    .btn-sm { padding: 6px 12px; font-size: 0.84rem; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
     .btn-green:hover { background: var(--green-hover); border-color: var(--green-hover); color: #ffffff; }
-    .hero { padding: 60px 0 42px; text-align: center; }
-    .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 18px; }
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: var(--green-soft);
-      color: var(--green-text);
-      border: 1px solid rgba(22, 163, 74, 0.25);
-    }
-    h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 16px; }
-    .subtitle { max-width: 740px; margin: 0 auto 28px; color: var(--muted); font-size: 1.06rem; }
-    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-    section { padding: 42px 0; border-top: 1px solid var(--border); }
-    h2 { font-size: 1.55rem; letter-spacing: -0.02em; margin: 0 0 10px; }
-    h3.subhead { font-size: 1.12rem; margin: 28px 0 12px; }
-    .lead { color: var(--muted); margin: 0 0 22px; max-width: 780px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 32px; }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: left;
-    }
-    .kpi-val { font-size: 1.9rem; font-weight: 800; color: var(--green-text); letter-spacing: -0.03em; }
-    .kpi-label { font-size: 0.87rem; color: var(--muted); margin-top: 4px; }
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .card h3 { margin: 0 0 8px; font-size: 1.02rem; }
-    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
-    .workflow {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin: 18px 0 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-    .step-pill {
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .step-arrow { color: var(--green-text); font-weight: 800; }
-    .diagram {
-      width: 100%;
-      height: auto;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      display: block;
-      margin: 18px 0 22px;
-    }
-    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--surface);
-      font-size: 0.89rem;
-      min-width: 640px;
-    }
-    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { background: var(--surface-alt); font-weight: 700; }
+    .hero { padding: 64px 0 48px; }
+    h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); line-height: 1.15; letter-spacing: -0.03em; margin: 0 0 14px; }
+    .subtitle { color: var(--muted); font-size: 1.08rem; max-width: 640px; margin: 0 0 26px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    h2 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 0 0 16px; }
+    .list { display: grid; gap: 16px; }
+    .item strong { display: block; margin-bottom: 2px; }
+    .item span { color: var(--muted); font-size: 0.95rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 560px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface); font-weight: 600; }
     tr:last-child td { border-bottom: none; }
+    .diagram { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); margin-top: 20px; display: block; }
+    .caption { font-size: 0.86rem; color: var(--muted); margin-top: 10px; }
+    .caption a { color: var(--green-text); text-decoration: none; }
     .code-wrap { position: relative; }
     pre {
       background: var(--code-bg);
       color: var(--code-fg);
-      padding: 20px 22px;
-      border-radius: 12px;
+      padding: 18px 20px;
+      border-radius: 10px;
       overflow-x: auto;
-      font-size: 0.87rem;
-      line-height: 1.6;
-      border: 1px solid #1e293b;
+      font-size: 0.88rem;
+      line-height: 1.65;
       margin: 0;
     }
-    .copy-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-    }
-    .note {
-      background: var(--surface-alt);
-      border-left: 4px solid var(--green);
-      padding: 13px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-top: 18px;
-    }
+    .copy-btn { position: absolute; top: 10px; right: 10px; }
     footer {
       border-top: 1px solid var(--border);
-      padding: 28px 0 48px;
+      padding: 28px 0 44px;
+      font-size: 0.86rem;
       color: var(--muted);
-      font-size: 0.88rem;
     }
     footer a { color: var(--green-text); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <header>
     <div class="container nav">
-      <a class="brand" href="#"><span class="brand-dot" aria-hidden="true"></span>SkillOrbit</a>
+      <a class="brand" href="#">SkillOrbit</a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#why">Why</a>
-        <a href="#architecture">Architecture</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#quickstart">Quick Start</a>
         <a href="https://github.com/Yogi01X/SkillOrbit">GitHub</a>
@@ -236,224 +125,95 @@
 
   <main class="container">
     <section class="hero" style="border-top:none;">
-      <div class="badges">
-        <span class="badge">v0.5.0</span>
-        <span class="badge">Zero Dependencies</span>
-        <span class="badge">Python 3.11+</span>
-        <span class="badge">Dry-Run by Default</span>
-        <span class="badge">MIT License</span>
-      </div>
-      <h1>Keep 200+ AI Agent Skills Fast,<br />Conflict-Free, and Within Context Budget</h1>
+      <h1>Keep your AI agent skills fast and conflict-free.</h1>
       <p class="subtitle">
-        A zero-dependency cross-agent CLI for <strong>Antigravity, Codex CLI, Claude Code, and DSH</strong>.
-        Audit conflicts in milliseconds, pack suites into 1→N on-demand routers, redact secrets, hand off reviews across agents, and roll back with SHA-256 verification.
+        A zero-dependency Python 3.11+ CLI to audit, pack, deduplicate, hand off, and roll back skills, rules, and MCP servers across Antigravity, Codex CLI, Claude Code, and DSH.
       </p>
       <div class="cta-row">
-        <a class="btn btn-green" href="https://github.com/Yogi01X/SkillOrbit">View on GitHub</a>
-        <a class="btn" href="#quickstart">Quick Start</a>
+        <a class="btn btn-green" href="#quickstart">Get Started</a>
+        <a class="btn" href="https://github.com/Yogi01X/SkillOrbit">View on GitHub</a>
         <a class="btn" href="https://github.com/Yogi01X/SkillOrbit/blob/main/README.zh-CN.md">中文文档</a>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-val">-66.6%</div><div class="kpi-label">Token reduction on DeepSeek &amp; Kimi (63.2% on GPT-5-nano)</div></div>
-        <div class="kpi"><div class="kpi-val">24 / 24</div><div class="kpi-label">Accuracy on GPT-5-nano &amp; DeepSeek (23/24 Kimi)</div></div>
-        <div class="kpi"><div class="kpi-val">0 Leaks</div><div class="kpi-label">Secrets redacted deterministically across all 3 models</div></div>
-        <div class="kpi"><div class="kpi-val">100%</div><div class="kpi-label">3× byte-identical output &amp; SHA-256 rollback</div></div>
       </div>
     </section>
 
     <section id="why">
-      <h2>Why You Need SkillOrbit</h2>
-      <p class="lead">
-        Modern AI coding agents load skill metadata, rules, and MCP tool schemas into a finite initial context window.
-        Installing dozens of plugins across multiple hosts silently breaks performance, recall, and safety:
-      </p>
-      <div class="card-grid">
-        <div class="card">
-          <h3>1. Catalog Budget Truncation</h3>
-          <p>Active skill indexes overflow and high-value core skills silently disappear from the prompt. <code>SkillOrbit</code> caps the hot layer and packs cohesive suites into 1→N routers.</p>
+      <h2>What it solves</h2>
+      <div class="list">
+        <div class="item">
+          <strong>Stop losing skills to context limits</strong>
+          <span>Packs related <code>prefix-*</code> suites behind one on-demand router and tracks disabled heavy plugins so core tools stay visible.</span>
         </div>
-        <div class="card">
-          <h3>2. Heavy Plugins Starving Core Tools</h3>
-          <p>Idle MCP servers with 100+ tool schemas and long always-on rules slow every turn and can crowd out everyday tools. Move low-frequency plugins to Cold (disabled when idle).</p>
+        <div class="item">
+          <strong>Catch conflicts without leaking secrets</strong>
+          <span>Finds duplicate/divergent skills (Unicode NFC + casefold), broken <code>../*-shared</code> refs, corrupt JSON/TOML, and lockfile drift in milliseconds while redacting API keys.</span>
         </div>
-        <div class="card">
-          <h3>3. Cross-Host Drift &amp; Duplicates</h3>
-          <p>Same-name skills diverge across <code>~/.agents</code>, <code>~/.codex</code>, and <code>~/.claude</code>. Uses Unicode NFC + casefold detection; archives identical copies while protecting divergent ones.</p>
-        </div>
-        <div class="card">
-          <h3>4. Broken Relative Refs &amp; Update Drift</h3>
-          <p>Moving skills breaks <code>../*-shared</code> links, and package updates re-create standalone folders. Deterministic checks catch every broken ref and lockfile drift.</p>
-        </div>
-        <div class="card">
-          <h3>5. Costly &amp; Leaky LLM-Only Audits</h3>
-          <p>Asking an LLM to read raw trees burns ~3× more tokens, misses defects buried past slice caps, and can echo API keys. Deterministic JSON scans run in ~7–350 ms with secret redaction.</p>
-        </div>
-        <div class="card">
-          <h3>6. Auditable Cross-Agent Handoff</h3>
-          <p>After cleanup, run <code>skillorbit handoff</code> to emit a zero-secret <code>READY_FOR_REVIEW</code> report with SHA-256 checksums and a one-line rollback command for a second agent.</p>
+        <div class="item">
+          <strong>Safe by default, easy to hand off</strong>
+          <span>Every write command defaults to dry-run with SHA-256 backups, and <code>skillorbit handoff</code> generates a clean <code>READY_FOR_REVIEW</code> report for a second agent.</span>
         </div>
       </div>
-
-      <div class="workflow" aria-label="End-to-end workflow">
-        <span class="step-pill">Audit (read-only)</span>
-        <span class="step-arrow" aria-hidden="true">→</span>
-        <span class="step-pill">Plan (read-only)</span>
-        <span class="step-arrow" aria-hidden="true">→</span>
-        <span class="step-pill">Pack / Dedupe (--apply)</span>
-        <span class="step-arrow" aria-hidden="true">→</span>
-        <span class="step-pill">Handoff (READY_FOR_REVIEW)</span>
-        <span class="step-arrow" aria-hidden="true">→</span>
-        <span class="step-pill">Rollback (SHA-256)</span>
-      </div>
-    </section>
-
-    <section id="architecture">
-      <h2>4-Layer Context Architecture</h2>
-      <p class="lead">
-        Organize every skill, rule, and plugin by invocation frequency × context cost — without deleting a single capability.
-      </p>
-      <img class="diagram" src="./assets/architecture.svg" alt="SkillOrbit 4-layer architecture: Core, Hot, Warm, Cold" loading="lazy" />
     </section>
 
     <section id="benchmarks">
-      <h2>Fair Unconstrained 3-Model Benchmarks</h2>
-      <p class="lead">
-        Serial isolated A/B evaluation across <strong>3 independent models</strong> and <strong>6 tasks + 3× repeatability check</strong>.
-        Gateway calls ran with <strong><code>max_tokens=12288</code></strong> and achieved <strong><code>finish_reason="stop"</code> on 20/20 calls</strong> (zero artificial truncation).
-      </p>
-
-      <h3 class="subhead">3-Model Summary Matrix</h3>
+      <h2>Benchmarks</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Model</th>
-              <th>Control Accuracy</th>
-              <th>Treatment Accuracy</th>
-              <th>Total Tokens (Ctrl → Treat)</th>
-              <th>Total Latency (Ctrl → Treat)</th>
-              <th>Zero Truncation</th>
+              <th>Accuracy (Ctrl → Treat)</th>
+              <th>Tokens (Ctrl → Treat)</th>
+              <th>Latency (Ctrl → Treat)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong><code>chenkun/gpt-5-nano</code></strong> (<code>bohr chat</code>)</td>
-              <td>20 / 24 (83.3%)</td>
-              <td><strong>24 / 24 (100%)</strong></td>
+              <td><code>chenkun/gpt-5-nano</code></td>
+              <td>20/24 → <strong>24/24</strong></td>
               <td>23,023 → <strong>8,464 (-63.2%)</strong></td>
               <td>85.7s → <strong>46.1s (-46.2%)</strong></td>
-              <td><code>stop</code></td>
             </tr>
             <tr>
-              <td><strong><code>deepseek-v4.1-flash-1214</code></strong> (Gateway)</td>
-              <td>21 / 24 (87.5%)</td>
-              <td><strong>24 / 24 (100%)</strong></td>
+              <td><code>deepseek-v4.1-flash-1214</code></td>
+              <td>21/24 → <strong>24/24</strong></td>
               <td>20,870 → <strong>6,961 (-66.6%)</strong></td>
               <td>100.8s → <strong>39.1s (-61.2%)</strong></td>
-              <td><strong>10/10 <code>stop</code></strong></td>
             </tr>
             <tr>
-              <td><strong><code>kimi-k3.2-flash</code></strong> (Gateway)</td>
-              <td>20 / 24 (83.3%)</td>
-              <td><strong>23 / 24 (95.8%)</strong></td>
+              <td><code>kimi-k3.2-flash</code></td>
+              <td>20/24 → <strong>23/24</strong></td>
               <td>19,331 → <strong>6,448 (-66.6%)</strong></td>
               <td>115.2s → <strong>38.1s (-66.9%)</strong></td>
-              <td><strong>10/10 <code>stop</code></strong></td>
             </tr>
           </tbody>
         </table>
       </div>
-
-      <img class="diagram" src="./assets/benchmark.svg" alt="SkillOrbit v0.5.0 6-task benchmark chart" loading="lazy" />
-
-      <h3 class="subhead">Per-Task Breakdown (<code>chenkun/gpt-5-nano</code>)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Task</th>
-              <th>Control (No Tool)</th>
-              <th>Treatment (<code>SkillOrbit</code>)</th>
-              <th>Delta</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>T1: Conflict Audit</strong> (69 files, 8 checks)</td>
-              <td>7/8 (leaked secret) · 37.1s · 9,548 tok</td>
-              <td><strong>8/8</strong> (0 leak) · 8.9s (CLI 56.9 ms) · <strong>2,249 tok</strong></td>
-              <td><strong>+1 · -76.4% tok · -76.1% time</strong></td>
-            </tr>
-            <tr>
-              <td><strong>T2: Pack &amp; Rollback</strong> (6 <code>lab-*</code> skills)</td>
-              <td>—</td>
-              <td>284.7 ms · 5 slots saved · 0 broken refs</td>
-              <td><strong>100% SHA-256 restored</strong></td>
-            </tr>
-            <tr>
-              <td><strong>T3: Clean Baseline</strong> (8 valid skills)</td>
-              <td>CLEAN · 6.6s · 1,560 tok (P: 141)</td>
-              <td><strong>CLEAN (0 FP)</strong> · 13.1s · <strong>987 tok</strong> (P: <strong>80</strong>)</td>
-              <td><strong>-36.7% tok · -43.3% prompt</strong></td>
-            </tr>
-            <tr>
-              <td><strong>T4: Scale 400+ Audit</strong> (410 files, 7 checks)</td>
-              <td>6/7 (missed <code>zeta-plot</code>) · 16.1s · 5,880 tok</td>
-              <td><strong>7/7</strong> (0 leak) · 8.9s (CLI 315.7 ms) · <strong>2,110 tok</strong></td>
-              <td><strong>+1 · -64.1% tok · -44.9% time</strong></td>
-            </tr>
-            <tr>
-              <td><strong>T5: Corrupt / UTF-8 / Casefold</strong> (5 checks)</td>
-              <td>5/5 (false-flagged <code>config.json</code>) · 10.0s · 3,040 tok</td>
-              <td><strong>5/5</strong> · 9.5s (CLI 28.3 ms) · <strong>1,992 tok</strong></td>
-              <td><strong>-34.5% tok · 0 false defect</strong></td>
-            </tr>
-            <tr>
-              <td><strong>T6: Cross-Agent Handoff</strong> (4 checks)</td>
-              <td>2/4 · 15.9s · 2,995 tok</td>
-              <td><strong>4/4</strong> · 5.7s (CLI 9.9 ms) · <strong>1,126 tok</strong></td>
-              <td><strong>+2 · -62.4% tok · -64.2% time</strong></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="note">
-        <strong>Consistent across all 3 models:</strong> Every Control arm missed <code>divergent_zeta_plot</code> on T4 (<code>6/7</code>) and scored <code>2/4</code> on T6; every Treatment arm hit <strong><code>7/7</code></strong> on T4 and <strong><code>4/4</code></strong> on T6 with zero secret leaks.
-        <em>Honest nuance:</em> On <code>kimi-k3.2-flash</code> T5 both arms scored <code>4/5</code>, and on T3 Treatment used slightly more tokens (<code>483</code> vs <code>420</code>) while staying <code>CLEAN</code>.
-        Raw records are committed in <code>benchmarks/results/</code>.
-      </div>
+      <img class="diagram" src="./assets/benchmark.svg" alt="SkillOrbit 6-task benchmark chart" loading="lazy" />
+      <p class="caption">
+        6 tasks + 3× repeatability check, <code>max_tokens=12288</code>, zero truncation (<code>finish_reason="stop"</code>), zero secret leaks.
+        See <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md">full evaluation report</a>.
+      </p>
     </section>
 
     <section id="quickstart">
       <h2>Quick Start</h2>
-      <p class="lead">Runs directly on Python 3.11+ with zero third-party packages. All mutating commands default to dry-run.</p>
       <div class="code-wrap">
         <button class="btn btn-green btn-sm copy-btn" type="button" id="copy-qs">Copy</button>
-        <pre><code id="qs-code"># Run directly with Python 3.11+ (zero external dependencies)
-python -m skillorbit.cli audit --format text
-python -m skillorbit.cli audit --format json --compact --relative-paths
+        <pre><code id="qs-code">python -m skillorbit.cli audit --format text
 python -m skillorbit.cli plan --format text
-
-# Or install editable as `skillorbit` (alias: `skillmgr`)
-pip install -e .
-skillorbit pack --prefix demo --router demo-suite          # dry-run preview
-skillorbit pack --prefix demo --router demo-suite --apply  # backup + pack
-skillorbit dedupe --apply                                  # archive identical copies only
-skillorbit handoff --relative-paths                        # READY_FOR_REVIEW handoff
-skillorbit rollback &lt;backup-dir&gt; --apply                   # SHA-256 verified restore</code></pre>
+python -m skillorbit.cli pack --prefix demo --router demo-suite --apply
+python -m skillorbit.cli dedupe --apply
+python -m skillorbit.cli handoff --relative-paths</code></pre>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      MIT License · <a href="https://github.com/Yogi01X/SkillOrbit">GitHub Repository</a> ·
+      MIT License · <a href="https://github.com/Yogi01X/SkillOrbit">GitHub</a> ·
       <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/SKILL.md">SKILL.md</a> ·
-      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/SUBMISSION.md">SUBMISSION.md</a> ·
-      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md">EVALUATION.md</a> ·
-      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/KNOWN-ISSUES.md">KNOWN-ISSUES.md</a>
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md">Evaluation</a> ·
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/KNOWN-ISSUES.md">Known Issues</a>
     </div>
   </footer>
 
