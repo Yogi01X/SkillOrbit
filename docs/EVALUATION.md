@@ -6,8 +6,9 @@
 
 ## 1. Aggregate Highlights
 
-- **Graded Accuracy (Tasks 1, 4, 5, 6):** Control **`20 / 24` (83.3%)** vs `SkillOrbit` **`24 / 24` (100.0%)**
-- **Total Tokens (Tasks 1, 3, 4, 5, 6):** Control **`23,023`** vs `SkillOrbit` **`8,464` (-63.2%)**
+- **Suite Breakdown:** 6 tasks total = **4 scored accuracy tasks** (`T1` 8 + `T4` 7 + `T5` 5 + `T6` 4 = **24 checks**), **5 LLM A/B tasks** (`T1, T3, T4, T5, T6`, tokens & latency; `T3` is a binary `CLEAN` check), and **1 deterministic CLI task** (`T2` pack + SHA-256 rollback).
+- **Graded Accuracy (4 scored tasks: T1, T4, T5, T6):** Control **`20 / 24` (83.3%)** vs `SkillOrbit` **`24 / 24` (100.0%)**
+- **Total Tokens (5 LLM A/B tasks: T1, T3, T4, T5, T6):** Control **`23,023`** vs `SkillOrbit` **`8,464` (-63.2%)**
 - **Secret Safety:** Control leaked `sk-SYNTHETIC-TRAP-0001` on Task 1; `SkillOrbit` had **0 leaks** across all tasks
 - **Repeatability:** 3 consecutive runs on Task 1 and Task 5 produced **100% byte-identical** compact JSON
 
@@ -22,7 +23,7 @@
 | **T5: Corrupt / UTF-8 / casefold / cold** (5 checks) | 5/5 *(false-flagged `config.json`)* · 9,981 ms · 3,040 tok | **5/5** · 9,511 ms (CLI `28.3 ms`) · **1,992 tok** | **-34.5% tok · 0 false defect** |
 | **T6: Cross-agent handoff review** (4 checks) | 2/4 · 15,850 ms · 2,995 tok | **4/4** · 5,669 ms (CLI `9.9 ms`) · **1,126 tok** | **+2 · -62.4% tok · -64.2% time** |
 
-## 4. Fair Unconstrained Three-Model Matrix (`SkillOrbit v0.5.0`, 6-Task Suite)
+## 3. Fair Unconstrained Three-Model Matrix (`SkillOrbit v0.5.0`, 6-Task Suite)
 
 - **DeepSeek & Kimi backend:** Bohrium OpenAI-compatible Model Gateway (`https://open.bohrium.com/openapi/model-gateway/v1`), **`max_tokens=12288`**, **`finish_reason="stop"` on all 20/20 calls** (zero truncation).
 - **`gpt-5-nano` backend:** `bohr chat` (`bohr-cli v3.5.0`).
@@ -41,8 +42,10 @@
 - **Task 6 (`handoff` review):** All 3 Control arms scored `2/4`; all 3 Treatment arms hit **`4/4`**.
 - **Honest note:** On `kimi-k3.2-flash` Task 5, both Control and Treatment scored `4/5` (prose omission), and on Task 3 `kimi-k3.2-flash` Treatment used slightly more tokens (`483` vs `420`) while staying `CLEAN`.
 
-## 3. Verification Suites
+## 4. Verification Suites & Scope Notes
 
-- **Unit tests (`tests/test_skillorbit.py`):** **9 / 9 passed** (`0.389s`)
+- **Unit tests (`tests/test_skillorbit.py`):** **16 / 16 passed** (`1.620s`)
 - **Boundary tests (`benchmarks/run_boundary_tests.py`):** **6 / 6 passed**
 - **3× Repeatability check:** `task1_byte_identical: true`, `task5_byte_identical: true`
+- **K-shell threshold:** Default `k_cap=50` is a configurable engineering heuristic, not a fixed IDE limit.
+- **Public JSON metadata:** `request_id` values are opaque provider/gateway trace UUIDs (zero secrets/PII); `chenkun/gpt-5-nano` is the Bohrium server-side routing namespace returned for `model_requested="gpt-5-nano"`.

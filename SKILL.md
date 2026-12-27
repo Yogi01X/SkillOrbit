@@ -46,6 +46,9 @@ python -m skillorbit.cli rollback <backup-dir> --apply
 ## Safety Contract
 
 - **Read-only / Dry-run by default:** `audit`, `plan`, and `handoff` never modify files; `pack`, `dedupe`, and `rollback` require `--apply`.
+- **Pre-flight conflict protection (`pack`):** Refuses to delete existing Warm library targets or overwrite existing routers, listing all conflicts before any write or backup.
+- **Full-directory deduplication (`dedupe`):** Compares complete directory contents (files, symlinks, subdirectories), not just `SKILL.md`; divergent copies are skipped and preserved.
+- **Verified rollback protection (`rollback`):** Validates manifest path boundaries, detects post-operation user modifications or extra files in created/moved/original paths, and refuses destructive overwrites.
 - **Atomic backups:** Every `--apply` saves a timestamped SHA-256 manifest under `<home>/.agents/backups/skillorbit-YYYYMMDD-HHMMSS/`.
 - **Secret redaction:** MCP allowlist parsing redacts `api_key`, `token`, `secret`, `cookie`, `auth`, `password`, and sensitive URL query strings.
 - **No private IDE mutation:** Reads `plugins.<name>.enabled` from `~/.gemini/config/config.json` read-only and never modifies IDE state.
