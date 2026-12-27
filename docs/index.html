@@ -134,6 +134,7 @@
           <option value="zh">简体中文</option>
           <option value="ja">日本語</option>
           <option value="ko">한국어</option>
+          <option value="fr">Français</option>
         </select>
         <a class="btn btn-green btn-sm" href="#quickstart" data-i18n="nav_cta">Get Started</a>
       </nav>
@@ -374,6 +375,40 @@ python -m skillorbit.cli handoff --relative-paths</code></pre>
           footer_issues: "알려진 제한",
           footer_thanks: "모델 평가 및 게이트웨이 지원을 제공해 준",
           footer_thanks_tail: "플랫폼에 감사드립니다."
+        },
+        fr: {
+          html_lang: "fr",
+          page_title: "SkillOrbit — Gardez vos skills d'agents IA rapides et sans conflit",
+          readme_href: "https://github.com/Yogi01X/SkillOrbit/blob/main/README.fr.md",
+          nav_benchmarks: "Benchmarks",
+          nav_quickstart: "Démarrage",
+          nav_cta: "Commencer",
+          hero_title: "Gardez vos skills d'agents IA rapides et sans conflit.",
+          hero_subtitle: "Une CLI Python 3.11+ sans dépendance pour auditer, regrouper, dédupliquer, transmettre et restaurer vos skills, règles et serveurs MCP sur Antigravity, Codex CLI, Claude Code et DSH.",
+          hero_cta_start: "Commencer",
+          hero_cta_github: "Voir sur GitHub",
+          hero_cta_readme: "README français",
+          why_title: "Ce que cela résout",
+          why_1_title: "Ne perdez plus de skills à cause des limites de contexte",
+          why_1_desc: "Regroupe les suites prefix-* derrière un seul routeur 1→N à la demande et suit les plugins lourds désactivés pour garder les outils clés visibles.",
+          why_2_title: "Détectez les conflits sans exposer de secrets",
+          why_2_desc: "Repère les skills dupliqués/divergents (Unicode NFC + casefold), les liens ../*-shared cassés, les JSON/TOML corrompus et les dérives lockfile en quelques millisecondes tout en masquant les clés API.",
+          why_3_title: "Sûr par défaut, simple à transmettre",
+          why_3_desc: "Chaque écriture passe d'abord par dry-run avec sauvegardes SHA-256, déduplication complète par dossier et protections de rollback, plus skillorbit handoff pour les rapports READY_FOR_REVIEW.",
+          bench_title: "Benchmarks",
+          th_model: "Modèle",
+          th_accuracy: "Exactitude (Ctrl → Trait)",
+          th_tokens: "Tokens (Ctrl → Trait)",
+          th_latency: "Latence (Ctrl → Trait)",
+          bench_caption: "6 tâches (4 notées = 24 vérifications · 5 LLM A/B · 1 CLI pack/rollback) + répétabilité 3×, max_tokens=12288, zéro troncature (finish_reason=\"stop\"), zéro fuite de secret.",
+          bench_link: "Rapport d'évaluation complet",
+          qs_title: "Démarrage rapide",
+          copy_btn: "Copier",
+          copied_btn: "Copié !",
+          footer_eval: "Évaluation",
+          footer_issues: "Limites connues",
+          footer_thanks: "Merci à la plateforme",
+          footer_thanks_tail: "pour l'évaluation des modèles et le support gateway."
         }
       };
 
@@ -389,6 +424,7 @@ python -m skillorbit.cli handoff --relative-paths</code></pre>
         if (s.indexOf("zh") === 0) return "zh";
         if (s.indexOf("ja") === 0) return "ja";
         if (s.indexOf("ko") === 0) return "ko";
+        if (s.indexOf("fr") === 0) return "fr";
         if (s.indexOf("en") === 0) return "en";
         return null;
       }

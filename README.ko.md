@@ -1,6 +1,6 @@
 # SkillOrbit
 
-[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · **[한국어](./README.ko.md)**
+[English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · **[한국어](./README.ko.md)** · [Français](./README.fr.md)
 
 **[온라인 페이지 GitHub Pages](https://yogi01x.github.io/SkillOrbit/)** · [제출 요약](./SUBMISSION.md) · [평가 보고서](./docs/EVALUATION.md) · [알려진 제한 사항](./KNOWN-ISSUES.md)
 

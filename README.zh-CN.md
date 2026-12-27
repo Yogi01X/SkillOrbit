@@ -2,7 +2,7 @@
 
 普适、易用、零依赖的跨智能体 **Skill / Rule / MCP 治理工具**：**`Audit（体检）→ Plan（规划）→ Pack（1→N 收纳）→ Dedupe（去重）→ Handoff（双 Agent 验收交接）→ Rollback（SHA-256 回滚）`**。适用于 **Antigravity / Codex CLI / Claude Code / DSH**。
 
-[English](./README.md) · **[简体中文](./README.zh-CN.md)** · [日本語](./README.ja.md) · [한국어](./README.ko.md)
+[English](./README.md) · **[简体中文](./README.zh-CN.md)** · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Français](./README.fr.md)
 
 **[在线主页 GitHub Pages](https://yogi01x.github.io/SkillOrbit/)** · [提交说明](./SUBMISSION.md) · [评测报告](./docs/EVALUATION.md) · [已知限制](./KNOWN-ISSUES.md)
 
