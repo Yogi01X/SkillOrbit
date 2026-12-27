@@ -2,7 +2,9 @@
 
 普适、易用、零依赖的跨智能体 **Skill / Rule / MCP 治理工具**：**`Audit（体检）→ Plan（规划）→ Pack（1→N 收纳）→ Dedupe（去重）→ Handoff（双 Agent 验收交接）→ Rollback（SHA-256 回滚）`**。适用于 **Antigravity / Codex CLI / Claude Code / DSH**。
 
-**[在线主页 GitHub Pages](https://yogi01x.github.io/SkillOrbit/)** · [English README](./README.md) · [提交说明](./SUBMISSION.md) · [评测报告](./docs/EVALUATION.md) · [已知限制](./KNOWN-ISSUES.md)
+[English](./README.md) · **[简体中文](./README.zh-CN.md)** · [日本語](./README.ja.md) · [한국어](./README.ko.md)
+
+**[在线主页 GitHub Pages](https://yogi01x.github.io/SkillOrbit/)** · [提交说明](./SUBMISSION.md) · [评测报告](./docs/EVALUATION.md) · [已知限制](./KNOWN-ISSUES.md)
 
 ![四层上下文架构](./docs/assets/architecture.svg)
 
@@ -12,16 +14,16 @@
 | :--- | :--- | :--- |
 | **目录预算爆掉被截断** | 装了 150+ Skill，核心常用 Skill 被静默挤出上下文，模型看不见。 | 将同类 `prefix-*` 收进 `skill-library/`，只在活跃目录留 1 个 `1 → N` 路由。 |
 | **重型插件拖垮其他工具** | 平时不用的大 MCP（100+ schema）和长规则每轮白烧 Token，甚至挤掉日常工具。 | 只读识别 `plugin.json` + `config.json` 开关状态，把低频插件标为 Cold（按需开启）。 |
-| **多端重复与内容漂移** | `.agents/`、`.codex/`、`.claude/` 下同名 Skill 版本不一致，互相打架。 | Unicode NFC + `casefold` 归一化检重；完全一致副本可归档，内容不同绝不误删。 |
+| **多端重复与内容漂移** | `.agents/`、`.codex/`、`.claude/` 下同名 Skill 版本不一致，互相打架。 | Unicode NFC + `casefold` 归一化检重；按完整目录内容比对，差异副本绝不误删。 |
 | **断链与更新回流** | 迁移后 `../*-shared` 相对路径失效，升级重新生成散装 Skill。 | 毫秒级校验所有相对引用与 lockfile 漂移。 |
-| **纯 LLM 体检太贵且易泄密** | 把文件树喂给大模型既烧 Token、大目录易漏报，还可能把配置里的 API Key 打印出来。 | 白名单脱敏 + 精简 JSON，Token 最高降 **77.7%**，410 文件 **7/7 全中且零泄密**。 |
+| **纯 LLM 体检太贵且易泄密** | 把文件树喂给大模型既烧 Token、大目录易漏报，还可能把配置里的 API Key 打印出来。 | 白名单脱敏 + 精简 JSON，Token 最高降 **76.4%**（T1），410 文件 **7/7 全中且零泄密**。 |
 | **跨 Agent 改动难验收** | 主 Agent 改完配置后，另一位审查 Agent 缺少统一交接单和回滚锚点。 | `skillorbit handoff` 自动生成零密钥 `READY_FOR_REVIEW` 验收单与一键回滚命令。 |
 
 ## 实测效果（`v0.5.0`，6 组玻尔 A/B 测试，`chenkun/gpt-5-nano`）
 
 ![SkillOrbit 实测对比图](./docs/assets/benchmark.svg)
 
-5 组 LLM 评分任务合计：**准确率 `20/24`（83.3%）→ `24/24`（100%）**，**总 Token `23,023` → `8,464`（-63.2%）**，**3× 重复性字节级完全一致**。原始数据见 [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json)。
+共 6 组任务 = **4 个计分准确率任务**（`T1, T4, T5, T6`，共 **24 项检查**）、**5 个 LLM A/B 任务**（`T1, T3, T4, T5, T6`，统计 Token 与耗时；`T3` 为二元 `CLEAN` 检查）及 **1 个确定性 CLI 任务**（`T2` 打包与回滚）。`chenkun/gpt-5-nano` 下：**准确率 `20/24`（83.3%）→ `24/24`（100%）**，**总 Token `23,023` → `8,464`（-63.2%）**，**3× 重复性字节级完全一致**。原始数据见 [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json)。注：默认 Hot 层阈值 `k_cap=50` 为可配置的工程启发式预算，并非某款 IDE 的硬上限。
 
 | 任务 | 对照组（无工具） | 实验组（`SkillOrbit v0.5.0`） | 差值 |
 | :--- | :--- | :--- | :--- |
@@ -54,7 +56,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 验证与测试
 
 ```bash
-python -m unittest discover -s tests -v         # 9/9 单元测试
+python -m unittest discover -s tests -v         # 16/16 单元测试
 python benchmarks/run_boundary_tests.py         # 6/6 独立边界测试
 python benchmarks/eval_runner.py                # 复现串行隔离 A/B 评测（需 bohr CLI）
 ```

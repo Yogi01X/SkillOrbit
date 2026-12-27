@@ -53,9 +53,20 @@
       gap: 16px;
     }
     .brand { font-weight: 800; font-size: 1.05rem; color: var(--text); text-decoration: none; }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.9rem; }
+    .nav-links { display: flex; align-items: center; gap: 14px; font-size: 0.9rem; flex-wrap: wrap; justify-content: flex-end; }
     .nav-links a { color: var(--muted); text-decoration: none; }
     .nav-links a:hover { color: var(--text); }
+    .lang-select {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .lang-select:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
     .btn {
       display: inline-block;
       padding: 9px 18px;
@@ -115,55 +126,61 @@
     <div class="container nav">
       <a class="brand" href="#">SkillOrbit</a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#quickstart">Quick Start</a>
+        <a href="#benchmarks" data-i18n="nav_benchmarks">Benchmarks</a>
+        <a href="#quickstart" data-i18n="nav_quickstart">Quick Start</a>
         <a href="https://github.com/Yogi01X/SkillOrbit">GitHub</a>
-        <a class="btn btn-green btn-sm" href="#quickstart">Get Started</a>
+        <select id="lang-select" class="lang-select" aria-label="Language">
+          <option value="en">English</option>
+          <option value="zh">简体中文</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select>
+        <a class="btn btn-green btn-sm" href="#quickstart" data-i18n="nav_cta">Get Started</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero" style="border-top:none;">
-      <h1>Keep your AI agent skills fast and conflict-free.</h1>
-      <p class="subtitle">
+      <h1 data-i18n="hero_title">Keep your AI agent skills fast and conflict-free.</h1>
+      <p class="subtitle" data-i18n="hero_subtitle">
         A zero-dependency Python 3.11+ CLI to audit, pack, deduplicate, hand off, and roll back skills, rules, and MCP servers across Antigravity, Codex CLI, Claude Code, and DSH.
       </p>
       <div class="cta-row">
-        <a class="btn btn-green" href="#quickstart">Get Started</a>
-        <a class="btn" href="https://github.com/Yogi01X/SkillOrbit">View on GitHub</a>
-        <a class="btn" href="https://github.com/Yogi01X/SkillOrbit/blob/main/README.zh-CN.md">中文文档</a>
+        <a class="btn btn-green" href="#quickstart" data-i18n="hero_cta_start">Get Started</a>
+        <a class="btn" href="https://github.com/Yogi01X/SkillOrbit" data-i18n="hero_cta_github">View on GitHub</a>
+        <a class="btn" id="readme-link" href="https://github.com/Yogi01X/SkillOrbit/blob/main/README.zh-CN.md" data-i18n="hero_cta_readme">中文文档</a>
       </div>
     </section>
 
     <section id="why">
-      <h2>What it solves</h2>
+      <h2 data-i18n="why_title">What it solves</h2>
       <div class="list">
         <div class="item">
-          <strong>Stop losing skills to context limits</strong>
-          <span>Packs related <code>prefix-*</code> suites behind one on-demand router and tracks disabled heavy plugins so core tools stay visible.</span>
+          <strong data-i18n="why_1_title">Stop losing skills to context limits</strong>
+          <span data-i18n="why_1_desc">Packs related prefix-* suites behind one on-demand router and tracks disabled heavy plugins so core tools stay visible.</span>
         </div>
         <div class="item">
-          <strong>Catch conflicts without leaking secrets</strong>
-          <span>Finds duplicate/divergent skills (Unicode NFC + casefold), broken <code>../*-shared</code> refs, corrupt JSON/TOML, and lockfile drift in milliseconds while redacting API keys.</span>
+          <strong data-i18n="why_2_title">Catch conflicts without leaking secrets</strong>
+          <span data-i18n="why_2_desc">Finds duplicate/divergent skills (Unicode NFC + casefold), broken ../*-shared refs, corrupt JSON/TOML, and lockfile drift in milliseconds while redacting API keys.</span>
         </div>
         <div class="item">
-          <strong>Safe by default, easy to hand off</strong>
-          <span>Every write command defaults to dry-run with SHA-256 backups, and <code>skillorbit handoff</code> generates a clean <code>READY_FOR_REVIEW</code> report for a second agent.</span>
+          <strong data-i18n="why_3_title">Safe by default, easy to hand off</strong>
+          <span data-i18n="why_3_desc">Every write command defaults to dry-run with SHA-256 backups, full-directory dedupe checks, and rollback guards, plus skillorbit handoff for READY_FOR_REVIEW reports.</span>
         </div>
       </div>
     </section>
 
     <section id="benchmarks">
-      <h2>Benchmarks</h2>
+      <h2 data-i18n="bench_title">Benchmarks</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Model</th>
-              <th>Accuracy (Ctrl → Treat)</th>
-              <th>Tokens (Ctrl → Treat)</th>
-              <th>Latency (Ctrl → Treat)</th>
+              <th data-i18n="th_model">Model</th>
+              <th data-i18n="th_accuracy">Accuracy (Ctrl → Treat)</th>
+              <th data-i18n="th_tokens">Tokens (Ctrl → Treat)</th>
+              <th data-i18n="th_latency">Latency (Ctrl → Treat)</th>
             </tr>
           </thead>
           <tbody>
@@ -190,15 +207,15 @@
       </div>
       <img class="diagram" src="./assets/benchmark.svg" alt="SkillOrbit 6-task benchmark chart" loading="lazy" />
       <p class="caption">
-        6 tasks + 3× repeatability check, <code>max_tokens=12288</code>, zero truncation (<code>finish_reason="stop"</code>), zero secret leaks.
-        See <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md">full evaluation report</a>.
+        <span data-i18n="bench_caption">6 tasks (4 scored = 24 checks · 5 LLM A/B · 1 CLI pack/rollback) + 3× repeatability, max_tokens=12288, zero truncation (finish_reason="stop"), zero secret leaks.</span>
+        <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md" data-i18n="bench_link">Full evaluation report</a>
       </p>
     </section>
 
     <section id="quickstart">
-      <h2>Quick Start</h2>
+      <h2 data-i18n="qs_title">Quick Start</h2>
       <div class="code-wrap">
-        <button class="btn btn-green btn-sm copy-btn" type="button" id="copy-qs">Copy</button>
+        <button class="btn btn-green btn-sm copy-btn" type="button" id="copy-qs" data-i18n="copy_btn">Copy</button>
         <pre><code id="qs-code">python -m skillorbit.cli audit --format text
 python -m skillorbit.cli plan --format text
 python -m skillorbit.cli pack --prefix demo --router demo-suite --apply
@@ -212,26 +229,221 @@ python -m skillorbit.cli handoff --relative-paths</code></pre>
     <div class="container">
       MIT License · <a href="https://github.com/Yogi01X/SkillOrbit">GitHub</a> ·
       <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/SKILL.md">SKILL.md</a> ·
-      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md">Evaluation</a> ·
-      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/KNOWN-ISSUES.md">Known Issues</a>
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/docs/EVALUATION.md" data-i18n="footer_eval">Evaluation</a> ·
+      <a href="https://github.com/Yogi01X/SkillOrbit/blob/main/KNOWN-ISSUES.md" data-i18n="footer_issues">Known Issues</a>
       <br />
-      Thanks to the <a href="https://www.bohrium.com/">Bohrium (玻尔)</a> platform for model evaluation and gateway support.
+      <span data-i18n="footer_thanks">Thanks to the</span> <a href="https://www.bohrium.com/">Bohrium (玻尔)</a> <span data-i18n="footer_thanks_tail">platform for model evaluation and gateway support.</span>
     </div>
   </footer>
 
   <script>
     (function () {
+      var I18N = {
+        en: {
+          html_lang: "en",
+          page_title: "SkillOrbit — Keep AI Agent Skills Fast & Conflict-Free",
+          readme_href: "https://github.com/Yogi01X/SkillOrbit/blob/main/README.zh-CN.md",
+          nav_benchmarks: "Benchmarks",
+          nav_quickstart: "Quick Start",
+          nav_cta: "Get Started",
+          hero_title: "Keep your AI agent skills fast and conflict-free.",
+          hero_subtitle: "A zero-dependency Python 3.11+ CLI to audit, pack, deduplicate, hand off, and roll back skills, rules, and MCP servers across Antigravity, Codex CLI, Claude Code, and DSH.",
+          hero_cta_start: "Get Started",
+          hero_cta_github: "View on GitHub",
+          hero_cta_readme: "中文文档",
+          why_title: "What it solves",
+          why_1_title: "Stop losing skills to context limits",
+          why_1_desc: "Packs related prefix-* suites behind one on-demand router and tracks disabled heavy plugins so core tools stay visible.",
+          why_2_title: "Catch conflicts without leaking secrets",
+          why_2_desc: "Finds duplicate/divergent skills (Unicode NFC + casefold), broken ../*-shared refs, corrupt JSON/TOML, and lockfile drift in milliseconds while redacting API keys.",
+          why_3_title: "Safe by default, easy to hand off",
+          why_3_desc: "Every write command defaults to dry-run with SHA-256 backups, full-directory dedupe checks, and rollback guards, plus skillorbit handoff for READY_FOR_REVIEW reports.",
+          bench_title: "Benchmarks",
+          th_model: "Model",
+          th_accuracy: "Accuracy (Ctrl → Treat)",
+          th_tokens: "Tokens (Ctrl → Treat)",
+          th_latency: "Latency (Ctrl → Treat)",
+          bench_caption: "6 tasks (4 scored = 24 checks · 5 LLM A/B · 1 CLI pack/rollback) + 3× repeatability, max_tokens=12288, zero truncation (finish_reason=\"stop\"), zero secret leaks.",
+          bench_link: "Full evaluation report",
+          qs_title: "Quick Start",
+          copy_btn: "Copy",
+          copied_btn: "Copied!",
+          footer_eval: "Evaluation",
+          footer_issues: "Known Issues",
+          footer_thanks: "Thanks to the",
+          footer_thanks_tail: "platform for model evaluation and gateway support."
+        },
+        zh: {
+          html_lang: "zh-CN",
+          page_title: "SkillOrbit — 让 AI Agent 的 Skill 更快、无冲突",
+          readme_href: "https://github.com/Yogi01X/SkillOrbit/blob/main/README.zh-CN.md",
+          nav_benchmarks: "实测数据",
+          nav_quickstart: "快速开始",
+          nav_cta: "立即开始",
+          hero_title: "让你的 AI Agent Skill 始终轻快、无冲突。",
+          hero_subtitle: "零依赖 Python 3.11+ CLI，覆盖 Antigravity、Codex CLI、Claude Code 与 DSH 的 Skill / Rule / MCP 体检、打包、去重、交接与 SHA-256 回滚。",
+          hero_cta_start: "立即开始",
+          hero_cta_github: "查看 GitHub",
+          hero_cta_readme: "简体中文 README",
+          why_title: "解决什么问题",
+          why_1_title: "不再因上下文预算爆掉丢失 Skill",
+          why_1_desc: "将同类 prefix-* 技能包收进按需加载的 1→N 路由，并识别已禁用的重型插件，让常用工具始终可见。",
+          why_2_title: "毫秒级排查冲突且绝不泄密",
+          why_2_desc: "基于 Unicode NFC + casefold 检测重复/差异 Skill、失效 ../*-shared 引用、损坏 JSON/TOML 与 lockfile 漂移，同时自动脱敏 API Key。",
+          why_3_title: "默认安全可回滚，方便双 Agent 验收",
+          why_3_desc: "所有写操作默认 dry-run 并生成 SHA-256 备份，支持完整目录比对去重与回滚防覆盖；skillorbit handoff 一键生成 READY_FOR_REVIEW 交接单。",
+          bench_title: "实测基准",
+          th_model: "模型",
+          th_accuracy: "准确率（对照 → 实验）",
+          th_tokens: "总 Token（对照 → 实验）",
+          th_latency: "耗时（对照 → 实验）",
+          bench_caption: "共 6 组任务（4 个计分 = 24 项 · 5 个 LLM A/B · 1 个 CLI 打包回滚）+ 3× 重复性验证，max_tokens=12288，零截断（finish_reason=\"stop\"），零密钥泄露。",
+          bench_link: "查看完整评测报告",
+          qs_title: "快速开始",
+          copy_btn: "复制",
+          copied_btn: "已复制！",
+          footer_eval: "评测报告",
+          footer_issues: "已知限制",
+          footer_thanks: "感谢",
+          footer_thanks_tail: "平台提供的模型评测与网关支持。"
+        },
+        ja: {
+          html_lang: "ja",
+          page_title: "SkillOrbit — AI エージェントの Skill を高速・競合ゼロに",
+          readme_href: "https://github.com/Yogi01X/SkillOrbit/blob/main/README.ja.md",
+          nav_benchmarks: "ベンチマーク",
+          nav_quickstart: "クイックスタート",
+          nav_cta: "はじめる",
+          hero_title: "AI エージェントの Skill を高速かつ競合ゼロに。",
+          hero_subtitle: "依存関係ゼロの Python 3.11+ CLI。Antigravity、Codex CLI、Claude Code、DSH 横断で Skill / Rule / MCP の診断・収納・重複整理・引き継ぎ・SHA-256 復元を実現。",
+          hero_cta_start: "はじめる",
+          hero_cta_github: "GitHub を見る",
+          hero_cta_readme: "日本語 README",
+          why_title: "解決する課題",
+          why_1_title: "コンテキスト上限による Skill 消失を防止",
+          why_1_desc: "同系統の prefix-* をオンデマンドの 1→N ルーターに収納し、無効化済みプラグインを追跡して主要ツールを見える状態に保ちます。",
+          why_2_title: "秘密情報を漏らさず高速に競合を検出",
+          why_2_desc: "Unicode NFC + casefold で重複・差分 Skill、壊れた ../*-shared 参照、破損 JSON/TOML、lockfile ドリフトを数ミリ秒で検出し、API キーをマスクします。",
+          why_3_title: "既定で安全・レビュー引き継ぎも簡単",
+          why_3_desc: "書き込み系はすべて dry-run 既定で SHA-256 バックアップを作成し、ディレクトリ全体比較の重複整理とロールバック保護を搭載。handoff で READY_FOR_REVIEW を生成。",
+          bench_title: "ベンチマーク",
+          th_model: "モデル",
+          th_accuracy: "正答率（対照 → 実験）",
+          th_tokens: "トークン（対照 → 実験）",
+          th_latency: "レイテンシ（対照 → 実験）",
+          bench_caption: "全 6 タスク（採点 4 件 = 24 項目 · LLM A/B 5 件 · CLI 1 件）+ 3 回再現性検証、max_tokens=12288、切り詰めなし（finish_reason=\"stop\"）、漏えい 0 件。",
+          bench_link: "評価レポート全文",
+          qs_title: "クイックスタート",
+          copy_btn: "コピー",
+          copied_btn: "コピー完了！",
+          footer_eval: "評価レポート",
+          footer_issues: "既知の制限",
+          footer_thanks: "モデル評価・ゲートウェイをご提供いただいた",
+          footer_thanks_tail: "プラットフォームに感謝します。"
+        },
+        ko: {
+          html_lang: "ko",
+          page_title: "SkillOrbit — AI 에이전트 Skill을 빠르고 충돌 없이",
+          readme_href: "https://github.com/Yogi01X/SkillOrbit/blob/main/README.ko.md",
+          nav_benchmarks: "벤치마크",
+          nav_quickstart: "빠른 시작",
+          nav_cta: "시작하기",
+          hero_title: "AI 에이전트 Skill을 빠르고 충돌 없이 유지하세요.",
+          hero_subtitle: "의존성 없는 Python 3.11+ CLI로 Antigravity, Codex CLI, Claude Code, DSH의 Skill / Rule / MCP를 진단·정리·중복 제거·인계·SHA-256 복원합니다.",
+          hero_cta_start: "시작하기",
+          hero_cta_github: "GitHub 보기",
+          hero_cta_readme: "한국어 README",
+          why_title: "해결하는 문제",
+          why_1_title: "컨텍스트 한도로 인한 Skill 누락 방지",
+          why_1_desc: "같은 prefix-* 묶음을 온디맨드 1→N 라우터로 정리하고 비활성화된 무거운 플러그인을 추적해 핵심 도구를 항상 보이게 유지합니다.",
+          why_2_title: "비밀값 유출 없이 충돌을 빠르게 탐지",
+          why_2_desc: "Unicode NFC + casefold로 중복/드리프트 Skill, 깨진 ../*-shared 참조, 손상된 JSON/TOML, lockfile 드리프트를 밀리초 단위로 찾고 API 키를 마스킹합니다.",
+          why_3_title: "기본 안전 보장, 쉬운 에이전트 인계",
+          why_3_desc: "모든 쓰기 명령은 dry-run 기본값과 SHA-256 백업, 전체 디렉터리 비교 중복 제거, 롤백 보호를 제공하며 handoff로 READY_FOR_REVIEW 보고서를 생성합니다.",
+          bench_title: "벤치마크",
+          th_model: "모델",
+          th_accuracy: "정확도 (대조 → 실험)",
+          th_tokens: "토큰 (대조 → 실험)",
+          th_latency: "지연 시간 (대조 → 실험)",
+          bench_caption: "총 6개 태스크 (채점 4개 = 24항목 · LLM A/B 5개 · CLI 1개) + 3회 재현성 검증, max_tokens=12288, 잘림 없음 (finish_reason=\"stop\"), 유출 0건.",
+          bench_link: "전체 평가 보고서",
+          qs_title: "빠른 시작",
+          copy_btn: "복사",
+          copied_btn: "복사됨!",
+          footer_eval: "평가 보고서",
+          footer_issues: "알려진 제한",
+          footer_thanks: "모델 평가 및 게이트웨이 지원을 제공해 준",
+          footer_thanks_tail: "플랫폼에 감사드립니다."
+        }
+      };
+
+      var currentLang = "en";
+      var select = document.getElementById("lang-select");
+      var readmeLink = document.getElementById("readme-link");
       var btn = document.getElementById("copy-qs");
       var code = document.getElementById("qs-code");
-      if (!btn || !code) return;
-      btn.addEventListener("click", function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code.innerText).then(function () {
-            btn.textContent = "Copied!";
-            setTimeout(function () { btn.textContent = "Copy"; }, 1800);
-          });
+
+      function normalizeLang(raw) {
+        if (!raw) return null;
+        var s = String(raw).toLowerCase();
+        if (s.indexOf("zh") === 0) return "zh";
+        if (s.indexOf("ja") === 0) return "ja";
+        if (s.indexOf("ko") === 0) return "ko";
+        if (s.indexOf("en") === 0) return "en";
+        return null;
+      }
+
+      function applyLang(lang, persist) {
+        var dict = I18N[lang] || I18N.en;
+        currentLang = I18N[lang] ? lang : "en";
+        document.documentElement.lang = dict.html_lang;
+        document.title = dict.page_title;
+        if (select) select.value = currentLang;
+        if (readmeLink) readmeLink.setAttribute("href", dict.readme_href);
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            nodes[i].textContent = dict[key];
+          }
         }
-      });
+        if (persist) {
+          try { localStorage.setItem("skillorbit_lang", currentLang); } catch (e) {}
+        }
+      }
+
+      var initial = null;
+      try {
+        var params = new URLSearchParams(window.location.search);
+        initial = normalizeLang(params.get("lang"));
+      } catch (e) {}
+      if (!initial) {
+        try { initial = normalizeLang(localStorage.getItem("skillorbit_lang")); } catch (e) {}
+      }
+      if (!initial && navigator.language) {
+        initial = normalizeLang(navigator.language);
+      }
+      applyLang(initial || "en", false);
+
+      if (select) {
+        select.addEventListener("change", function () {
+          applyLang(select.value, true);
+        });
+      }
+
+      if (btn && code) {
+        btn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code.innerText).then(function () {
+              var dict = I18N[currentLang] || I18N.en;
+              btn.textContent = dict.copied_btn;
+              setTimeout(function () {
+                btn.textContent = (I18N[currentLang] || I18N.en).copy_btn;
+              }, 1800);
+            });
+          }
+        });
+      }
     })();
   </script>
 </body>

@@ -2,7 +2,9 @@
 
 Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **Audit → Plan → Pack (`1 → N` routers) → Dedupe → Cross-Agent Handoff → SHA-256 Rollback**. Works across **Antigravity, Codex CLI, Claude Code, and DSH**.
 
-**[Live Pages Site](https://yogi01x.github.io/SkillOrbit/)** · [中文文档](./README.zh-CN.md) · [Submission Summary](./SUBMISSION.md) · [Evaluation Report](./docs/EVALUATION.md) · [Known Issues](./KNOWN-ISSUES.md)
+**[English](./README.md)** · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md)
+
+**[Live Pages Site](https://yogi01x.github.io/SkillOrbit/)** · [Submission Summary](./SUBMISSION.md) · [Evaluation Report](./docs/EVALUATION.md) · [Known Issues](./KNOWN-ISSUES.md)
 
 ![4-Layer Context Architecture](./docs/assets/architecture.svg)
 
@@ -12,16 +14,16 @@ Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **A
 | :--- | :--- | :--- |
 | **Catalog budget truncation** | 150+ skills overflow the prompt index; core skills silently disappear. | Packs `prefix-*` suites into `skill-library/` behind a single `1 → N` router. |
 | **Heavy plugins starving tools** | Idle MCP suites (100+ schemas) & long rules slow turns and crowd out everyday tools. | Tracks enabled/disabled state (`plugin.json` + `config.json`) and flags Cold candidates. |
-| **Cross-host duplicates & drift** | Same-name skills diverge across `.agents/`, `.codex/`, and `.claude/`. | Normalizes via Unicode NFC + `casefold`; archives identical copies, protects divergent ones. |
+| **Cross-host duplicates & drift** | Same-name skills diverge across `.agents/`, `.codex/`, and `.claude/`. | Normalizes via Unicode NFC + `casefold`; compares full directory contents, protects divergent copies. |
 | **Broken relative refs & lockfile drift** | Reorganizing breaks `../*-shared` links; updates re-create standalone folders. | Deterministic reference validator and lockfile-drift check catch issues in milliseconds. |
-| **Costly, leaky LLM-only audits** | Raw file dumps burn thousands of tokens, miss deep traps, and can leak secrets. | Compact redacted JSON cuts tokens up to **-77.7%** with **0 secret leaks**. |
+| **Costly, leaky LLM-only audits** | Raw file dumps burn thousands of tokens, miss deep traps, and can leak secrets. | Compact redacted JSON cuts tokens up to **-76.4%** (T1) with **0 secret leaks**. |
 | **Multi-agent review friction** | One agent edits configs with no verifiable trail for a second reviewer agent. | `skillorbit handoff` emits a zero-secret `READY_FOR_REVIEW` report with SHA-256 & rollback. |
 
 ## Measured Results (`v0.5.0`, 6-Task Bohrium A/B Suite, `chenkun/gpt-5-nano`)
 
 ![SkillOrbit Control vs Treatment Benchmark](./docs/assets/benchmark.svg)
 
-Aggregate across all 5 LLM-graded A/B tasks: **accuracy `20/24` (83.3%) → `24/24` (100%)**, **total tokens `23,023` → `8,464` (-63.2%)**, **3× byte-identical repeatability**. Full records: [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json).
+6 tasks total = **4 scored accuracy tasks** (`T1, T4, T5, T6`, **24 checks**), **5 LLM A/B tasks** (`T1, T3, T4, T5, T6`, tokens/latency; `T3` is binary `CLEAN`), and **1 deterministic CLI task** (`T2`). On `chenkun/gpt-5-nano`: **accuracy `20/24` (83.3%) → `24/24` (100%)**, **total tokens `23,023` → `8,464` (-63.2%)**, **3× byte-identical repeatability**. Full records: [`benchmarks/results/latest_eval.json`](./benchmarks/results/latest_eval.json). Note: default Hot-shell cap `k_cap=50` is a configurable engineering heuristic, not a fixed IDE limit.
 
 | Task | Control (No Tool) | Treatment (`SkillOrbit v0.5.0`) | Delta |
 | :--- | :--- | :--- | :--- |
@@ -59,7 +61,7 @@ skillorbit audit --format md --relative-paths
 ## Verification Suites
 
 ```bash
-python -m unittest discover -s tests -v         # 9/9 unit tests
+python -m unittest discover -s tests -v         # 16/16 unit tests
 python benchmarks/run_boundary_tests.py         # 6/6 boundary tests
 python benchmarks/eval_runner.py                # Re-run serial A/B eval (requires bohr CLI)
 ```
