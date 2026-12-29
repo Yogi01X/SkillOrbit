@@ -36,7 +36,7 @@ CLI universelle sans dépendance pour la gouvernance **Skill, Rule & MCP** multi
 
 Les 3 modèles ont atteint `7/7` sur la tâche 4 (410 fichiers, contre `6/7` en contrôle) et `4/4` sur la tâche 6 (`handoff`, contre `2/4` en contrôle), sans aucune fuite de secret.
 
-> **`v0.5.1` Task 7 (`HANDOFF.md` 1 660 lignes + dérive + OneDrive worktree) :** **`-80.7%`** tokens sur `deepseek-v4.1-flash-1214` (`6/6 → 6/6`), **`-74.3%`** tokens et `5/6 → 6/6` sur `deepseek-v4-pro-0813` ; `glm-5.4` et `codex-cli 0.178.0` ont réussi `6/6` en traitement là où le contrôle a expiré (CLI `4.9–5.7 ms`, 0 fuite ; détails dans [`docs/EVALUATION.md`](./docs/EVALUATION.md)).
+> **`v0.5.1` Task 7 (`HANDOFF.md` 1 660 lignes + dérive + OneDrive worktree — 9/12 modèles `6/6`) :** Sur **6 paires API complètes** (`glm-5.4`, `glm-5.3-flash`, `qwen4-max`, `deepseek-v4.1-flash-1214`, `deepseek-v4-pro-0813`, `kimi-k3.2-flash`), le traitement atteint **`6/6`** (`stop`) partout avec **`-73.1%` à `-84.5%` de tokens** (`qwen4-max`/`kimi-k3.2-flash` : `1/6 → 6/6`). 3 autres modèles ont expiré en contrôle mais réussi **`6/6`** en traitement (`doubao-seed-2.1-pro`, `qwen3.8-flash`, `codex-cli 0.178.0`). Détails : [`docs/EVALUATION.md`](./docs/EVALUATION.md).
 
 ## Démarrage rapide
 

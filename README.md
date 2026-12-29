@@ -45,7 +45,7 @@ Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **A
 
 All 3 models hit `7/7` on Task 4 (410 files, vs `6/7` in Control) and `4/4` on Task 6 (`handoff`, vs `2/4` in Control) with zero secret leaks.
 
-> **`v0.5.1` Task 7 (`HANDOFF.md` 1,660 lines + rule drift + OneDrive worktree):** `-80.7%` tokens on `deepseek-v4.1-flash-1214` (`6/6 → 6/6`), `-74.3%` tokens & `+1` accuracy on `deepseek-v4-pro-0813` (`5/6 → 6/6`), and Treatment completed `6/6` where Control timed out on `glm-5.4` and local `codex-cli 0.178.0` (CLI `4.9–5.7 ms`, zero secret leaks; full disclosure of failed/timed-out endpoints in [`docs/EVALUATION.md`](./docs/EVALUATION.md)).
+> **`v0.5.1` Task 7 (`HANDOFF.md` 1,660 lines + rule drift + OneDrive worktree — 9/12 models `6/6`):** Across **6 complete API pairs** (`glm-5.4`, `glm-5.3-flash`, `qwen4-max`, `deepseek-v4.1-flash-1214`, `deepseek-v4-pro-0813`, `kimi-k3.2-flash`), Treatment hit **`6/6`** (`stop`) on every model with **`-73.1%` to `-84.5%` tokens** (`qwen4-max` & `kimi-k3.2-flash`: `1/6 → 6/6`). Plus 3 single-side wins where Control timed out (`doubao-seed-2.1-pro`, `qwen3.8-flash`, local `codex-cli 0.178.0`). Zero secret leaks; full table & 3 failed endpoints in [`docs/EVALUATION.md`](./docs/EVALUATION.md).
 
 ## Quick Start
 

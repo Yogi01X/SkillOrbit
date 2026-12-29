@@ -36,7 +36,7 @@
 
 3 モデルすべてで **Task 4（410 ファイル）** の対照群が `zeta-plot` を見落とし（`6/7`）、実験群は **`7/7`** を達成。**Task 6（`handoff`）** も全モデル `2/4 → 4/4`、秘密情報漏えい 0 件。
 
-> **`v0.5.1` Task 7（1,660 行 `HANDOFF.md` + ルールドリフト + OneDrive worktree）：** `deepseek-v4.1-flash-1214` で **`-80.7%` トークン**（`6/6 → 6/6`）、`deepseek-v4-pro-0813` で **`-74.3%` トークン / `5/6 → 6/6`**；`glm-5.4` とローカル `codex-cli 0.178.0` は対照群がタイムアウトした一方、実験群は **`6/6`** 完了（CLI `4.9–5.7 ms`、漏えい 0 件；詳細は [`docs/EVALUATION.md`](./docs/EVALUATION.md)）。
+> **`v0.5.1` Task 7（1,660 行 `HANDOFF.md` + ルールドリフト + OneDrive worktree — 9/12 モデル `6/6`）：** **完全ペア 6 モデル**（`glm-5.4`, `glm-5.3-flash`, `qwen4-max`, `deepseek-v4.1-flash-1214`, `deepseek-v4-pro-0813`, `kimi-k3.2-flash`）すべて **`6/6`**（`stop`）、トークン **`-73.1% ~ -84.5%`** 削減（`qwen4-max`/`kimi-k3.2-flash`: `1/6 → 6/6`）。対照群タイムアウト 3 件（`doubao-seed-2.1-pro`, `qwen3.8-flash`, `codex-cli 0.178.0`）も実験群は **`6/6`**。詳細は [`docs/EVALUATION.md`](./docs/EVALUATION.md)。
 
 ## クイックスタート
 

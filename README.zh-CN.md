@@ -45,7 +45,7 @@
 
 三个模型在 **Task 4（410 文件）** 对照组全部漏报 `zeta-plot`（`6/7`），实验组全部 **`7/7`**；在 **Task 6（`handoff`）** 对照组全部 `2/4`，实验组全部 **`4/4`**；零密钥泄露。
 
-> **`v0.5.1` Task 7（1,660 行 `HANDOFF.md` + 规则漂移 + OneDrive worktree）：** `deepseek-v4.1-flash-1214` Token **`-80.7%`**（`6/6 → 6/6`），`deepseek-v4-pro-0813` Token **`-74.3%`** 且准确率 **`5/6 → 6/6`**；`glm-5.4` 与本机旗舰 `codex-cli 0.178.0` 在对照组超时，实验组均一次 **`6/6`**（CLI `4.9–5.7 ms`，零泄密；失败/超时样本完整披露见 [`docs/EVALUATION.md`](./docs/EVALUATION.md)）。
+> **`v0.5.1` Task 7（1,660 行 `HANDOFF.md` + 规则漂移 + OneDrive worktree — 9/12 模型 `6/6`）：** **6 组完整配对 API 模型**（`glm-5.4`、`glm-5.3-flash`、`qwen4-max`、`deepseek-v4.1-flash-1214`、`deepseek-v4-pro-0813`、`kimi-k3.2-flash`）实验组全部 **`6/6`**（`stop`），Token 节省 **`-73.1% ~ -84.5%`**（`qwen4-max` 与 `kimi-k3.2-flash`：`1/6 → 6/6`）；另有 3 组对照组超时而实验组 **`6/6`**（`doubao-seed-2.1-pro`、`qwen3.8-flash`、本机 `codex-cli 0.178.0`）。零密钥泄露，完整表格与 3 个未通端点见 [`docs/EVALUATION.md`](./docs/EVALUATION.md)。
 
 ## 快速开始
 

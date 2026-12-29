@@ -10,6 +10,7 @@ Reads keys ONLY from environment / Windows User Registry; NEVER prints, logs, or
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -462,13 +463,70 @@ def _eval_codex(secrets: list[str]) -> dict[str, Any]:
     }
 
 
+def _is_timeout_failure(arm: dict[str, Any]) -> bool:
+    if arm.get("ok"):
+        return False
+    return "timeout" in str(arm.get("error") or "").lower()
+
+
 def main() -> int:
+    global HTTP_TIMEOUT
+    parser = argparse.ArgumentParser(description="Fair serial isolated A/B evaluation runner for Task 7.")
+    parser.add_argument("--timeout", type=int, default=HTTP_TIMEOUT, help="HTTP timeout in seconds (default: 60)")
+    parser.add_argument("--retry-timeouts", action="store_true", help="Retry only timed-out Gateway arms in existing eval_t7_12models.json")
+    args = parser.parse_args()
+    HTTP_TIMEOUT = max(10, args.timeout)
+
     bohr_key = _get_secret("BOHRIUM_API_KEY") or _get_secret("ACCESS_KEY")
     gemini_key = _get_secret("GEMINI_API_KEY")
     secrets = [s for s in (bohr_key, gemini_key) if s]
 
     out_path = ROOT / "benchmarks" / "results" / "eval_t7_12models.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if args.retry_timeouts and out_path.is_file():
+        payload = json.loads(out_path.read_text(encoding="utf-8"))
+        for entry in payload.get("api_models", []):
+            if entry.get("backend") != "gateway":
+                continue
+            model = entry["model_requested"]
+            retry_c = _is_timeout_failure(entry.get("control") or {})
+            retry_t = _is_timeout_failure(entry.get("treatment") or {})
+            if not (retry_c or retry_t):
+                continue
+            print(f"[RETRY timeout={HTTP_TIMEOUT}s] {entry['tier']}/gateway:{model} (ctrl={retry_c}, treat={retry_t})", flush=True)
+            if retry_c:
+                with tempfile.TemporaryDirectory() as td_c:
+                    meta_c = build_task7_workspace_handoff_audit(Path(td_c) / "fx")
+                    c_prompt = _build_control_prompt(Path(meta_c["workspace_path"]), compact_for_cmd=False)
+                    c_res = _call_gateway(model, c_prompt, bohr_key, secrets)
+                    c_res["grade"] = grade_t7(c_res.get("response_text", "")) if c_res.get("ok") else {"score": 0, "total": 6, "checks": {}}
+                    c_res["prompt_mode"] = "full_workspace"
+                    c_res["http_timeout_sec"] = HTTP_TIMEOUT
+                    entry["control"] = _strip_raw_text(c_res)
+                out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+                time.sleep(COOLDOWN_SEC)
+            if retry_t:
+                with tempfile.TemporaryDirectory() as td_t:
+                    home_t = Path(td_t) / "home"
+                    home_t.mkdir()
+                    meta_t = build_task7_workspace_handoff_audit(Path(td_t) / "fx")
+                    t_prompt, cli_ms = _build_treatment_prompt(home_t, Path(meta_t["workspace_path"]))
+                    t_res = _call_gateway(model, t_prompt, bohr_key, secrets)
+                    t_res["cli_ms"] = cli_ms
+                    t_res["http_timeout_sec"] = HTTP_TIMEOUT
+                    t_res["grade"] = grade_t7(t_res.get("response_text", "")) if t_res.get("ok") else {"score": 0, "total": 6, "checks": {}}
+                    entry["treatment"] = _strip_raw_text(t_res)
+                out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+                time.sleep(COOLDOWN_SEC)
+            c, t = entry["control"], entry["treatment"]
+            print(
+                f"  ctrl ok={c.get('ok')} {c['grade']['score']}/6 tok={c.get('total_tokens', 0)} fr={c.get('finish_reason', '')} "
+                f"| treat ok={t.get('ok')} {t['grade']['score']}/6 tok={t.get('total_tokens', 0)} fr={t.get('finish_reason', '')}",
+                flush=True,
+            )
+        print(f"SAVED: {out_path}", flush=True)
+        return 0
 
     payload: dict[str, Any] = {
         "version": "0.5.1",

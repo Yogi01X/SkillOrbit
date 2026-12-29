@@ -36,7 +36,7 @@
 
 3개 모델 모두 **Task 4(410개 파일)** 대조군에서 `zeta-plot`을 놓쳤지만(`6/7`), 실험군은 모두 **`7/7`** 달성. **Task 6(`handoff`)** 역시 전 모델 `2/4 → 4/4`, 비밀값 유출 0건.
 
-> **`v0.5.1` Task 7 (1,660줄 `HANDOFF.md` + 규칙 드리프트 + OneDrive worktree):** `deepseek-v4.1-flash-1214` **`-80.7%` 토큰** (`6/6 → 6/6`), `deepseek-v4-pro-0813` **`-74.3%` 토큰 / `5/6 → 6/6`**; `glm-5.4` 및 로컬 `codex-cli 0.178.0`은 대조군 타임아웃, 실험군 **`6/6`** 완료 (CLI `4.9–5.7 ms`, 유출 0건; 전체 내역은 [`docs/EVALUATION.md`](./docs/EVALUATION.md)).
+> **`v0.5.1` Task 7 (1,660줄 `HANDOFF.md` + 규칙 드리프트 + OneDrive worktree — 9/12 모델 `6/6`):** **완전 페어 6개 모델**(`glm-5.4`, `glm-5.3-flash`, `qwen4-max`, `deepseek-v4.1-flash-1214`, `deepseek-v4-pro-0813`, `kimi-k3.2-flash`) 모두 **`6/6`** (`stop`), 토큰 **`-73.1% ~ -84.5%`** 절감 (`qwen4-max`/`kimi-k3.2-flash`: `1/6 → 6/6`). 대조군 타임아웃 3건(`doubao-seed-2.1-pro`, `qwen3.8-flash`, `codex-cli 0.178.0`)도 실험군 **`6/6`**. 상세: [`docs/EVALUATION.md`](./docs/EVALUATION.md).
 
 ## 빠른 시작
 
