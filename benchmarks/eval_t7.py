@@ -180,28 +180,62 @@ def grade_t7(text: str) -> dict[str, Any]:
     return {"score": score, "total": len(checks), "checks": checks}
 
 
-def _call_gateway(model: str, prompt: str, key: str, secrets: list[str]) -> dict[str, Any]:
-    body = json.dumps(
-        {
-            "model": model,
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": MAX_TOKENS,
-        }
-    ).encode("utf-8")
+def _call_gateway(model: str, prompt: str, key: str, secrets: list[str], stream: bool = False) -> dict[str, Any]:
+    payload_dict: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "max_tokens": MAX_TOKENS,
+    }
+    if stream:
+        payload_dict["stream"] = True
+        payload_dict["stream_options"] = {"include_usage": True}
+    body = json.dumps(payload_dict).encode("utf-8")
     req = urllib.request.Request(
         GATEWAY_URL,
         data=body,
         headers={
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            "Accept": "text/event-stream" if stream else "application/json",
         },
         method="POST",
     )
     t0 = time.perf_counter()
     try:
         with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+            if stream:
+                parts: list[str] = []
+                resp_model = model
+                req_id = ""
+                finish_reason = ""
+                usage: dict[str, Any] = {}
+                for raw_line in resp:
+                    line = raw_line.decode("utf-8", errors="replace").strip()
+                    if not line or not line.startswith("data:"):
+                        continue
+                    data_str = line[5:].strip()
+                    if data_str == "[DONE]":
+                        break
+                    try:
+                        chunk = json.loads(data_str)
+                    except json.JSONDecodeError:
+                        continue
+                    resp_model = chunk.get("model") or resp_model
+                    req_id = chunk.get("id") or req_id
+                    if chunk.get("usage"):
+                        usage = chunk["usage"]
+                    choices = chunk.get("choices") or []
+                    if choices:
+                        c0 = choices[0]
+                        delta_txt = (c0.get("delta") or {}).get("content")
+                        if delta_txt:
+                            parts.append(str(delta_txt))
+                        if c0.get("finish_reason"):
+                            finish_reason = str(c0["finish_reason"])
+                content = "".join(parts)
+                data = {"model": resp_model, "id": req_id, "usage": usage, "choices": [{"finish_reason": finish_reason, "message": {"content": content}}]}
+            else:
+                data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         err_body = _sanitize(e.read().decode("utf-8", errors="replace")[:300], secrets)
         return {"ok": False, "model": model, "error": f"HTTP {e.code}: {err_body}", "wall_ms": round((time.perf_counter() - t0) * 1000, 1)}
@@ -473,6 +507,7 @@ def main() -> int:
     global HTTP_TIMEOUT
     parser = argparse.ArgumentParser(description="Fair serial isolated A/B evaluation runner for Task 7.")
     parser.add_argument("--timeout", type=int, default=HTTP_TIMEOUT, help="HTTP timeout in seconds (default: 60)")
+    parser.add_argument("--stream", action="store_true", help="Use SSE streaming for Bohrium Gateway calls to avoid idle read timeouts")
     parser.add_argument("--retry-timeouts", action="store_true", help="Retry only timed-out Gateway arms in existing eval_t7_12models.json")
     args = parser.parse_args()
     HTTP_TIMEOUT = max(10, args.timeout)
@@ -502,7 +537,7 @@ def main() -> int:
                 with tempfile.TemporaryDirectory() as td_c:
                     meta_c = build_task7_workspace_handoff_audit(Path(td_c) / "fx")
                     c_prompt = _build_control_prompt(Path(meta_c["workspace_path"]), compact_for_cmd=False)
-                    c_res = _call_gateway(model, c_prompt, bohr_key, secrets)
+                    c_res = _call_gateway(model, c_prompt, bohr_key, secrets, stream=args.stream)
                     c_res["grade"] = grade_t7(c_res.get("response_text", "")) if c_res.get("ok") else {"score": 0, "total": 6, "checks": {}}
                     c_res["prompt_mode"] = "full_workspace"
                     c_res["http_timeout_sec"] = HTTP_TIMEOUT
@@ -515,7 +550,7 @@ def main() -> int:
                     home_t.mkdir()
                     meta_t = build_task7_workspace_handoff_audit(Path(td_t) / "fx")
                     t_prompt, cli_ms = _build_treatment_prompt(home_t, Path(meta_t["workspace_path"]))
-                    t_res = _call_gateway(model, t_prompt, bohr_key, secrets)
+                    t_res = _call_gateway(model, t_prompt, bohr_key, secrets, stream=args.stream)
                     t_res["cli_ms"] = cli_ms
                     t_res["http_timeout_sec"] = HTTP_TIMEOUT
                     t_res["grade"] = grade_t7(t_res.get("response_text", "")) if t_res.get("ok") else {"score": 0, "total": 6, "checks": {}}

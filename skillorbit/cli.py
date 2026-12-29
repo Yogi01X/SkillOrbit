@@ -36,7 +36,16 @@ def _cmd_audit(args: argparse.Namespace) -> int:
 
 
 def _cmd_plan(args: argparse.Namespace) -> int:
-    report = analyze(Path(args.home), k_cap=args.k_cap, relative_paths=args.relative_paths)
+    ws = Path(args.workspace) if args.workspace else None
+    report = analyze(
+        Path(args.home),
+        k_cap=args.k_cap,
+        relative_paths=args.relative_paths,
+        workspace=ws,
+        handoff_line_cap=args.handoff_line_cap,
+        handoff_token_cap=args.handoff_token_cap,
+        rule_line_cap=args.rule_line_cap,
+    )
     plan = build_plan(report, k_cap=args.k_cap)
     print(render_plan(plan, fmt=args.format, compact=args.compact))
     return 0
@@ -114,6 +123,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--k-cap", type=int, default=50, help="Target Hot (K-shell) active skill cap (default: 50)")
     p_plan.add_argument("--relative-paths", action="store_true", help="Emit POSIX paths relative to --home")
     p_plan.add_argument("--compact", action="store_true", help="Emit minimal JSON output")
+    p_plan.add_argument("--workspace", default=None, help="Optional workspace path to include HANDOFF/rule/cloud-sync recommendations")
+    p_plan.add_argument("--handoff-line-cap", type=int, default=300, help="Max lines for HANDOFF.md before recommending split (default: 300)")
+    p_plan.add_argument("--handoff-token-cap", type=int, default=8000, help="Max estimated tokens for HANDOFF.md (default: 8000)")
+    p_plan.add_argument("--rule-line-cap", type=int, default=250, help="Max lines for workspace rule files (default: 250)")
     p_plan.set_defaults(func=_cmd_plan)
 
     p_pack = sub.add_parser("pack", help="Pack <prefix>-* skills into Warm library with 1 router (dry-run unless --apply)")

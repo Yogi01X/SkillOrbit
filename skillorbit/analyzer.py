@@ -267,6 +267,42 @@ def build_plan(report: dict[str, Any], k_cap: int = 50) -> dict[str, Any]:
                     )
                 )
 
+    for item in issues.get("workspace_doc_bloat") or []:
+        if item.get("kind") == "handoff":
+            actions.append(
+                PlanAction(
+                    action="handoff-split",
+                    shell_transition="Workspace -> Dashboard + Per-Project + Archive",
+                    target=item["path"],
+                    reason=(
+                        f"HANDOFF file has {item['lines']} lines (~{item['estimated_tokens']} est. tokens), "
+                        f"exceeding cap ({item['line_cap']} lines / {item['token_cap']} est. tokens)."
+                    ),
+                    command_hint="skillorbit handoff split --workspace <workspace> --apply",
+                    details=item,
+                )
+            )
+    for item in issues.get("entry_rule_drift") or []:
+        actions.append(
+            PlanAction(
+                action="reconcile-entry-rules",
+                shell_transition="AGENTS.md <-> CLAUDE.md",
+                target="AGENTS.md / CLAUDE.md",
+                reason=item.get("reason", "Entry rule files diverge without a shared reference shim."),
+                details=item,
+            )
+        )
+    for item in issues.get("cloud_sync_worktree_risk") or []:
+        actions.append(
+            PlanAction(
+                action="relocate-cloud-worktree",
+                shell_transition="Cloud Sync -> Local Non-Synced Path",
+                target=item.get("provider", "Cloud Sync"),
+                reason=item.get("reason", "Workspace sits inside a cloud-synced folder."),
+                details=item,
+            )
+        )
+
     return {
         "k_cap": k_cap,
         "k_active_skills": report["shells"]["k_shell"]["active_skills_count"],

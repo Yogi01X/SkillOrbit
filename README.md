@@ -72,7 +72,7 @@ skillorbit audit --format md --relative-paths
 ## Verification Suites
 
 ```bash
-python -m unittest discover -s tests -v         # 30/30 unit tests
+python -m unittest discover -s tests -v         # 32/32 unit tests
 python benchmarks/run_boundary_tests.py         # 6/6 boundary tests
 python benchmarks/eval_runner.py                # Re-run serial A/B eval (requires bohr CLI)
 ```

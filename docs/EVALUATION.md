@@ -44,7 +44,7 @@
 
 ## 4. Verification Suites & Scope Notes
 
-- **Unit tests (`tests/test_skillorbit.py` + `tests/test_workspace.py`):** **30 / 30 passed** (`18` core + `12` workspace)
+- **Unit tests (`tests/test_skillorbit.py` + `tests/test_workspace.py`):** **32 / 32 passed** (`18` core + `14` workspace)
 - **Boundary tests (`benchmarks/run_boundary_tests.py`):** **6 / 6 passed**
 - **3× Repeatability check:** `task1_byte_identical: true`, `task5_byte_identical: true`
 - **K-shell threshold:** Default `k_cap=50` is a configurable engineering heuristic, not a fixed IDE limit.

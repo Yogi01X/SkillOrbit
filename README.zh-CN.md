@@ -68,7 +68,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 验证与测试
 
 ```bash
-python -m unittest discover -s tests -v         # 30/30 单元测试
+python -m unittest discover -s tests -v         # 32/32 单元测试
 python benchmarks/run_boundary_tests.py         # 6/6 独立边界测试
 python benchmarks/eval_runner.py                # 复现串行隔离 A/B 评测（需 bohr CLI）
 ```

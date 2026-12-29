@@ -1,5 +1,9 @@
 # SkillOrbit
 
+[![CI](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml/badge.svg)](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yogi01X/SkillOrbit?color=16a34a)](https://github.com/Yogi01X/SkillOrbit/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · **[Français](./README.fr.md)**
 
 **[Site GitHub Pages](https://yogi01x.github.io/SkillOrbit/)** · [Résumé de soumission](./SUBMISSION.md) · [Rapport d'évaluation](./docs/EVALUATION.md) · [Limites connues](./KNOWN-ISSUES.md)
@@ -41,6 +45,10 @@ Les 3 modèles ont atteint `7/7` sur la tâche 4 (410 fichiers, contre `6/7` en 
 ## Démarrage rapide
 
 ```bash
+# Installation / exécution en une commande (zéro dépendance)
+uvx --from git+https://github.com/Yogi01X/SkillOrbit.git skillorbit audit --format text
+pip install git+https://github.com/Yogi01X/SkillOrbit.git
+
 # Exécution directe avec Python 3.11+ (zéro dépendance externe)
 python -m skillorbit.cli audit --format text
 python -m skillorbit.cli audit --format json --compact --relative-paths
@@ -51,7 +59,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## Suites de vérification
 
 ```bash
-python -m unittest discover -s tests -v         # 28/28 tests unitaires
+python -m unittest discover -s tests -v         # 32/32 tests unitaires
 python benchmarks/run_boundary_tests.py         # 6/6 tests aux limites
 python benchmarks/eval_runner.py                # Relancer l'évaluation A/B sérielle (requiert bohr CLI)
 ```

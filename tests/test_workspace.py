@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 from benchmarks.fixtures import SYNTHETIC_WORKSPACE_SECRET, build_task7_workspace_handoff_audit
-from skillorbit.analyzer import analyze
+from skillorbit.analyzer import analyze, build_plan
 from skillorbit.backup import rollback_backup
 from skillorbit.cli import main as cli_main
 from skillorbit.reporters import render_audit
@@ -383,6 +383,33 @@ class TestWorkspaceGovernance(unittest.TestCase):
             mpath.write_text(json.dumps(orig_manifest, indent=2), encoding="utf-8")
             rb_ok = rollback_backup(bdir, dry_run=False)
             self.assertTrue(rb_ok["ok"])
+
+    def test_plan_with_workspace_emits_workspace_actions(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td) / "home"
+            home.mkdir()
+            meta = build_task7_workspace_handoff_audit(Path(td) / "fixture")
+            ws = Path(meta["workspace_path"])
+
+            report = analyze(home, workspace=ws, relative_paths=True)
+            plan = build_plan(report, k_cap=50)
+            actions = {a["action"] for a in plan["actions"]}
+            self.assertIn("handoff-split", actions)
+            self.assertIn("reconcile-entry-rules", actions)
+            self.assertIn("relocate-cloud-worktree", actions)
+            self.assertEqual(
+                cli_main(["--home", str(home), "plan", "--workspace", str(ws), "--format", "json", "--compact"]),
+                0,
+            )
+
+    def test_plan_without_workspace_has_zero_workspace_actions(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td) / "home"
+            home.mkdir()
+            report = analyze(home, relative_paths=True)
+            plan = build_plan(report, k_cap=50)
+            actions = {a["action"] for a in plan["actions"]}
+            self.assertFalse(actions & {"handoff-split", "reconcile-entry-rules", "relocate-cloud-worktree"})
 
 
 if __name__ == "__main__":

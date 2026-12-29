@@ -1,5 +1,9 @@
 # SkillOrbit
 
+[![CI](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml/badge.svg)](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yogi01X/SkillOrbit?color=16a34a)](https://github.com/Yogi01X/SkillOrbit/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 [English](./README.md) · [简体中文](./README.zh-CN.md) · **[日本語](./README.ja.md)** · [한국어](./README.ko.md) · [Français](./README.fr.md)
 
 **[オンラインサイト GitHub Pages](https://yogi01x.github.io/SkillOrbit/)** · [提出サマリー](./SUBMISSION.md) · [評価レポート](./docs/EVALUATION.md) · [既知の制限](./KNOWN-ISSUES.md)
@@ -41,6 +45,10 @@
 ## クイックスタート
 
 ```bash
+# ワンライナー実行 / インストール（外部依存ゼロ）
+uvx --from git+https://github.com/Yogi01X/SkillOrbit.git skillorbit audit --format text
+pip install git+https://github.com/Yogi01X/SkillOrbit.git
+
 # Python 3.11+ のみで動作（外部依存ゼロ）
 python -m skillorbit.cli audit --format text
 python -m skillorbit.cli audit --format json --compact --relative-paths
@@ -51,7 +59,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 検証スイート
 
 ```bash
-python -m unittest discover -s tests -v         # 28/28 ユニットテスト
+python -m unittest discover -s tests -v         # 32/32 ユニットテスト
 python benchmarks/run_boundary_tests.py         # 6/6 境界テスト
 python benchmarks/eval_runner.py                # 隔離シリアル A/B 評価の再実行（bohr CLI 必須）
 ```
