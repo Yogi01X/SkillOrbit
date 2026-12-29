@@ -20,10 +20,10 @@ Audit (read-only) -> Plan (read-only) -> Pack / Dedupe (--apply) -> Handoff (REA
 ## Quick Commands (Python 3.11+, Zero External Dependencies)
 
 ```bash
-# 1. Read-only health check (Core / Hot / Warm / Cold + optional workspace governance)
+# 1. Read-only health check (Core / Hot / Warm / Cold + optional workspace governance + CI --strict gate)
 python -m skillorbit.cli audit --format text
 python -m skillorbit.cli audit --format json --compact --relative-paths
-python -m skillorbit.cli audit --workspace . --format json --compact --relative-paths
+python -m skillorbit.cli audit --workspace . --strict --format json --compact --relative-paths
 
 # 2. Non-destructive optimization plan
 python -m skillorbit.cli plan --format text

@@ -159,6 +159,7 @@ def scan_home(home: Path, relative_paths: bool = False) -> dict[str, Any]:
         ("agents", resolved_home / ".agents" / "skills"),
         ("codex", resolved_home / ".codex" / "skills"),
         ("claude", resolved_home / ".claude" / "skills"),
+        ("gemini-cli", resolved_home / ".gemini" / "skills"),
         ("gemini-global", resolved_home / ".gemini" / "config" / "skills"),
     ]
     for source, root in direct_roots:

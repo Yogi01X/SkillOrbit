@@ -123,7 +123,7 @@ def analyze(
     lock_drift = [
         {"source": s.source, "name": s.dir_name, "path": s.path}
         for s in active_skills
-        if s.source in ("agents", "codex", "claude") and _norm_key(s.dir_name) in lib_names and _norm_key(s.dir_name) in lock_keys
+        if s.source in ("agents", "codex", "claude", "gemini-cli") and _norm_key(s.dir_name) in lib_names and _norm_key(s.dir_name) in lock_keys
     ]
 
     always_on_rules = [r for r in rules if r.always_on]
@@ -225,7 +225,7 @@ def build_plan(report: dict[str, Any], k_cap: int = 50) -> dict[str, Any]:
         for d in issues["duplicate_skills"]
         if d["identical"]
         and any(loc["source"] == "agents" for loc in d["locations"])
-        and any(loc["source"] in ("codex", "claude") for loc in d["locations"])
+        and any(loc["source"] in ("codex", "claude", "gemini-cli") for loc in d["locations"])
     ]
     if identical_cross:
         actions.append(

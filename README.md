@@ -1,6 +1,6 @@
 # SkillOrbit
 
-Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **Audit → Plan → Pack (`1 → N` routers) → Dedupe → Cross-Agent Handoff → SHA-256 Rollback**. Works across **Antigravity, Codex CLI, Claude Code, and DSH**.
+Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **Audit → Plan → Pack (`1 → N` routers) → Dedupe → Cross-Agent Handoff → SHA-256 Rollback**. Works across **Antigravity, Codex CLI, Claude Code, Gemini CLI (`~/.gemini/skills/`), and DSH**.
 
 **[English](./README.md)** · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Français](./README.fr.md)
 
@@ -64,7 +64,7 @@ skillorbit audit --format md --relative-paths
 ## Verification Suites
 
 ```bash
-python -m unittest discover -s tests -v         # 28/28 unit tests
+python -m unittest discover -s tests -v         # 30/30 unit tests
 python benchmarks/run_boundary_tests.py         # 6/6 boundary tests
 python benchmarks/eval_runner.py                # Re-run serial A/B eval (requires bohr CLI)
 ```

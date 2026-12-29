@@ -226,6 +226,7 @@ def dedupe_skills(home: Path, dry_run: bool = True) -> dict[str, Any]:
     secondary_roots = [
         ("codex", resolved_home / ".codex" / "skills"),
         ("claude", resolved_home / ".claude" / "skills"),
+        ("gemini-cli", resolved_home / ".gemini" / "skills"),
     ]
     if not shared_root.is_dir():
         return {"ok": True, "dry_run": dry_run, "archived": [], "skipped_divergent": []}

@@ -432,6 +432,45 @@ class TestSkillManager(unittest.TestCase):
             self.assertEqual(rb_dry["would_overwrite"], [])
             self.assertFalse(orig_md.exists())
 
+    def test_gemini_cli_skills_scanned_deduped_and_rolled_back(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            agents = home / ".agents" / "skills"
+            gemini_cli = home / ".gemini" / "skills"
+            _write_skill(agents, "shared-tool", "Shared", body="same content")
+            sec_md = _write_skill(gemini_cli, "shared-tool", "Shared", body="same content")
+            orig_hash = sha256_file(sec_md)
+
+            report = analyze(home, relative_paths=True)
+            sources = {s["source"] for s in report["skills"]}
+            self.assertIn("gemini-cli", sources)
+            self.assertEqual(len(report["issues"]["duplicate_skills"]), 1)
+
+            res = dedupe_skills(home, dry_run=False)
+            self.assertTrue(res["ok"])
+            self.assertEqual([a["source"] for a in res["archived"]], ["gemini-cli"])
+            self.assertFalse(sec_md.exists())
+
+            rb = rollback_backup(Path(res["backup_dir"]), dry_run=False)
+            self.assertTrue(rb["ok"])
+            self.assertTrue(sec_md.is_file())
+            self.assertEqual(sha256_file(sec_md), orig_hash)
+
+    def test_audit_strict_exit_codes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            home = Path(td)
+            _write_skill(home / ".agents" / "skills", "clean-a", "Clean A")
+            self.assertEqual(cli_main(["--home", str(home), "audit", "--strict", "--format", "json", "--compact"]), 0)
+
+            _write_skill(home / ".agents" / "skills", "clean-b", "Clean B")
+            # Overflow without --strict returns 0
+            self.assertEqual(cli_main(["--home", str(home), "audit", "--k-cap", "1", "--format", "json", "--compact"]), 0)
+            # Overflow with --strict returns 2
+            self.assertEqual(cli_main(["--home", str(home), "audit", "--k-cap", "1", "--strict", "--format", "json", "--compact"]), 2)
+            # Non-overflow issue alone with --strict also returns 2
+            _write_skill(home / ".codex" / "skills", "clean-a", "Clean A duplicate")
+            self.assertEqual(cli_main(["--home", str(home), "audit", "--k-cap", "50", "--strict", "--format", "json", "--compact"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

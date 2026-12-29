@@ -1,4 +1,4 @@
-# Submission Summary（提交说明 — `SkillOrbit v0.5.1`）
+# Submission Summary（提交说明 — `SkillOrbit v0.5.2`）
 
 - **GitHub 仓库：** https://github.com/Yogi01X/SkillOrbit
 - **在线主页：** https://yogi01x.github.io/SkillOrbit/
@@ -34,7 +34,8 @@
 - **单任务最大 Token 降幅**（`gpt-5-nano` T1）：`9,548 → 2,249`（**-76.4%**），且对照组泄露合成密钥，实验组 **0 泄密**。
 - **诚实遗憾**：`gpt-5-nano` T3 耗时高于对照（`13.1s` vs `6.6s`，但 Token `987` vs `1,560`）；`kimi-k3.2-flash` T3 Token 略高（`483` vs `420`，仍保持 `CLEAN`），且 T5 对照/实验均为 `4/5`。
 - `v0.5.1` 新增 `audit --workspace`（文档膨胀、规则漂移、同步盘 worktree 风险）与 `handoff split`（轻量总看板 + 分项目文件 + 逐字节归档 + `rollback` 保护）。
-- **测试套件**：单元测试 **`28/28`**（16 核心 + 12 工作区）、边界测试 **`6/6`**、3× 重复性字节级完全一致。
+- `v0.5.2` 补齐 `~/.gemini/skills/`（Gemini CLI）四端扫描/去重/回滚，并新增 `audit --strict`（有告警或超阈值时返回退出码 `2`）。
+- **测试套件**：单元测试 **`30/30`**（18 核心 + 12 工作区）、边界测试 **`6/6`**、3× 重复性字节级完全一致。
 - **`T7` 实测亮点（9/12 模型 Treatment 全部满分 `6/6`）**（[`benchmarks/results/eval_t7_12models.json`](./benchmarks/results/eval_t7_12models.json)）：
   - **6 组完整配对 API 模型**：全部 **`6/6`**（`finish_reason="stop"`），Token 节省 **`-73.1% ~ -84.5%`**，0 泄密：`glm-5.4` **`-84.5%`**、`glm-5.3-flash` **`-83.8%`**、`qwen4-max` **`1/6 → 6/6`（`-83.4%`）**、`deepseek-v4.1-flash-1214` **`-80.7%`**、`deepseek-v4-pro-0813` **`5/6 → 6/6`（`-74.3%`）**、`kimi-k3.2-flash` **`1/6 → 6/6`（`-73.1%`）**；
   - **3 组单侧成功**（Control 超时，Treatment 均 **`6/6`**）：`doubao-seed-2.1-pro`、`qwen3.8-flash`、本机旗舰 `codex-cli 0.178.0`；确定性拆分+归档+回滚 **`32.5 ms`**。

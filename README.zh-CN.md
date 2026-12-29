@@ -1,6 +1,6 @@
 # SkillOrbit
 
-普适、易用、零依赖的跨智能体 **Skill / Rule / MCP 治理工具**：**`Audit（体检）→ Plan（规划）→ Pack（1→N 收纳）→ Dedupe（去重）→ Handoff（双 Agent 验收交接）→ Rollback（SHA-256 回滚）`**。适用于 **Antigravity / Codex CLI / Claude Code / DSH**。
+普适、易用、零依赖的跨智能体 **Skill / Rule / MCP 治理工具**：**`Audit（体检）→ Plan（规划）→ Pack（1→N 收纳）→ Dedupe（去重）→ Handoff（双 Agent 验收交接）→ Rollback（SHA-256 回滚）`**。适用于 **Antigravity / Codex CLI / Claude Code / Gemini CLI（`~/.gemini/skills/`）/ DSH**，支持 **`audit --strict`** CI / pre-commit 退出码门禁。
 
 [English](./README.md) · **[简体中文](./README.zh-CN.md)** · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Français](./README.fr.md)
 
@@ -59,7 +59,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 验证与测试
 
 ```bash
-python -m unittest discover -s tests -v         # 28/28 单元测试
+python -m unittest discover -s tests -v         # 30/30 单元测试
 python benchmarks/run_boundary_tests.py         # 6/6 独立边界测试
 python benchmarks/eval_runner.py                # 复现串行隔离 A/B 评测（需 bohr CLI）
 ```

@@ -56,6 +56,7 @@ def _allowed_target_roots(resolved_home: Path) -> list[Path]:
         resolved_home / ".agents" / "skill-library",
         resolved_home / ".codex" / "skills",
         resolved_home / ".claude" / "skills",
+        resolved_home / ".gemini" / "skills",
         resolved_home / ".gemini" / "config" / "skills",
     ]
 

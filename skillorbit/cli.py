@@ -28,6 +28,10 @@ def _cmd_audit(args: argparse.Namespace) -> int:
         rule_line_cap=args.rule_line_cap,
     )
     print(render_audit(report, fmt=args.format, compact=args.compact))
+    if args.strict:
+        has_issues = any(bool(v) for v in report["issues"].values())
+        if has_issues or report["shells"]["k_shell"]["overflow"]:
+            return 2
     return 0
 
 
@@ -102,6 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit.add_argument("--handoff-line-cap", type=int, default=300, help="Max lines for HANDOFF.md before flagging bloat (default: 300)")
     p_audit.add_argument("--handoff-token-cap", type=int, default=8000, help="Max estimated tokens for HANDOFF.md (default: 8000)")
     p_audit.add_argument("--rule-line-cap", type=int, default=250, help="Max lines for workspace rule files (default: 250)")
+    p_audit.add_argument("--strict", action="store_true", help="Exit with code 2 if any issue or K-shell overflow is detected (CI/pre-commit gate)")
     p_audit.set_defaults(func=_cmd_audit)
 
     p_plan = sub.add_parser("plan", help="Generate non-destructive optimization plan")
