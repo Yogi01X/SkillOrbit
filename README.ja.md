@@ -18,6 +18,7 @@
 | **相対参照切れと lockfile ドリフト** | 移動後に `../*-shared` が壊れたり、更新で個別フォルダが再生成される。 | ミリ秒単位で相対参照と lockfile ドリフトを検出。 |
 | **LLM 単体診断のコストと漏えい** | ファイル一覧をそのまま LLM に渡すとトークンを浪費し、API キーを出力する恐れがある。 | 秘密情報の自動マスク＋コンパクト JSON で最大 **-76.4%**（T1）削減し、**漏えい 0 件**。 |
 | **エージェント間のレビュー摩擦** | 変更内容や復元手段が整理されず、別エージェントが独立検証しにくい。 | `skillorbit handoff` で秘密情報ゼロの `READY_FOR_REVIEW` レポートと復元コマンドを生成。 |
+| **巨大 `HANDOFF.md` とルールドリフト（`v0.5.1`）** | 1,600 行超の共有ログがトークン浪費やタイムアウトを招き、`AGENTS.md`/`CLAUDE.md` が乖離。 | `audit --workspace` で肥大化・ドリフト・クラウド同期 worktree リスクを検出し、`handoff split` でダッシュボード + プロジェクト別 + バイト完全一致アーカイブに分割（`32.5 ms`）。 |
 
 ## 実測結果（`v0.5.0`、Bohrium 6 タスク A/B 評価、`chenkun/gpt-5-nano`）
 
@@ -35,6 +36,8 @@
 
 3 モデルすべてで **Task 4（410 ファイル）** の対照群が `zeta-plot` を見落とし（`6/7`）、実験群は **`7/7`** を達成。**Task 6（`handoff`）** も全モデル `2/4 → 4/4`、秘密情報漏えい 0 件。
 
+> **`v0.5.1` Task 7（1,660 行 `HANDOFF.md` + ルールドリフト + OneDrive worktree）：** `deepseek-v4.1-flash-1214` で **`-80.7%` トークン**（`6/6 → 6/6`）、`deepseek-v4-pro-0813` で **`-74.3%` トークン / `5/6 → 6/6`**；`glm-5.4` とローカル `codex-cli 0.178.0` は対照群がタイムアウトした一方、実験群は **`6/6`** 完了（CLI `4.9–5.7 ms`、漏えい 0 件；詳細は [`docs/EVALUATION.md`](./docs/EVALUATION.md)）。
+
 ## クイックスタート
 
 ```bash
@@ -48,7 +51,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 検証スイート
 
 ```bash
-python -m unittest discover -s tests -v         # 16/16 ユニットテスト
+python -m unittest discover -s tests -v         # 28/28 ユニットテスト
 python benchmarks/run_boundary_tests.py         # 6/6 境界テスト
 python benchmarks/eval_runner.py                # 隔離シリアル A/B 評価の再実行（bohr CLI 必須）
 ```

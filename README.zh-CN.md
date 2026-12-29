@@ -18,6 +18,7 @@
 | **断链与更新回流** | 迁移后 `../*-shared` 相对路径失效，升级重新生成散装 Skill。 | 毫秒级校验所有相对引用与 lockfile 漂移。 |
 | **纯 LLM 体检太贵且易泄密** | 把文件树喂给大模型既烧 Token、大目录易漏报，还可能把配置里的 API Key 打印出来。 | 白名单脱敏 + 精简 JSON，Token 最高降 **76.4%**（T1），410 文件 **7/7 全中且零泄密**。 |
 | **跨 Agent 改动难验收** | 主 Agent 改完配置后，另一位审查 Agent 缺少统一交接单和回滚锚点。 | `skillorbit handoff` 自动生成零密钥 `READY_FOR_REVIEW` 验收单与一键回滚命令。 |
+| **巨型 `HANDOFF.md` 与规则漂移（`v0.5.1`）** | 1,600+ 行共享交接单吞爆 Token 甚至超时，`AGENTS.md`/`CLAUDE.md` 漂移，同步盘 worktree 易锁文件。 | `audit --workspace` 零正文泄露检测膨胀/漂移/同步盘风险；`handoff split` 拆分为总看板 + 分项目文件 + 逐字节归档（`32.5 ms`）。 |
 
 ## 实测效果（`v0.5.0`，6 组玻尔 A/B 测试，`chenkun/gpt-5-nano`）
 
@@ -44,6 +45,8 @@
 
 三个模型在 **Task 4（410 文件）** 对照组全部漏报 `zeta-plot`（`6/7`），实验组全部 **`7/7`**；在 **Task 6（`handoff`）** 对照组全部 `2/4`，实验组全部 **`4/4`**；零密钥泄露。
 
+> **`v0.5.1` Task 7（1,660 行 `HANDOFF.md` + 规则漂移 + OneDrive worktree）：** `deepseek-v4.1-flash-1214` Token **`-80.7%`**（`6/6 → 6/6`），`deepseek-v4-pro-0813` Token **`-74.3%`** 且准确率 **`5/6 → 6/6`**；`glm-5.4` 与本机旗舰 `codex-cli 0.178.0` 在对照组超时，实验组均一次 **`6/6`**（CLI `4.9–5.7 ms`，零泄密；失败/超时样本完整披露见 [`docs/EVALUATION.md`](./docs/EVALUATION.md)）。
+
 ## 快速开始
 
 ```bash
@@ -56,7 +59,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 验证与测试
 
 ```bash
-python -m unittest discover -s tests -v         # 16/16 单元测试
+python -m unittest discover -s tests -v         # 28/28 单元测试
 python benchmarks/run_boundary_tests.py         # 6/6 独立边界测试
 python benchmarks/eval_runner.py                # 复现串行隔离 A/B 评测（需 bohr CLI）
 ```

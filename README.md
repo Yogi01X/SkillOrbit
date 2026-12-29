@@ -18,6 +18,7 @@ Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **A
 | **Broken relative refs & lockfile drift** | Reorganizing breaks `../*-shared` links; updates re-create standalone folders. | Deterministic reference validator and lockfile-drift check catch issues in milliseconds. |
 | **Costly, leaky LLM-only audits** | Raw file dumps burn thousands of tokens, miss deep traps, and can leak secrets. | Compact redacted JSON cuts tokens up to **-76.4%** (T1) with **0 secret leaks**. |
 | **Multi-agent review friction** | One agent edits configs with no verifiable trail for a second reviewer agent. | `skillorbit handoff` emits a zero-secret `READY_FOR_REVIEW` report with SHA-256 & rollback. |
+| **Monolithic `HANDOFF.md` & rule drift (`v0.5.1`)** | 1,600+ line shared logs burn tokens/time out; `AGENTS.md`/`CLAUDE.md` diverge; cloud-sync worktrees lock files. | `audit --workspace` flags bloat/drift/cloud-sync risks; `handoff split` creates dashboard + per-project files + byte-exact archive (`32.5 ms`). |
 
 ## Measured Results (`v0.5.0`, 6-Task Bohrium A/B Suite, `chenkun/gpt-5-nano`)
 
@@ -44,6 +45,8 @@ Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **A
 
 All 3 models hit `7/7` on Task 4 (410 files, vs `6/7` in Control) and `4/4` on Task 6 (`handoff`, vs `2/4` in Control) with zero secret leaks.
 
+> **`v0.5.1` Task 7 (`HANDOFF.md` 1,660 lines + rule drift + OneDrive worktree):** `-80.7%` tokens on `deepseek-v4.1-flash-1214` (`6/6 → 6/6`), `-74.3%` tokens & `+1` accuracy on `deepseek-v4-pro-0813` (`5/6 → 6/6`), and Treatment completed `6/6` where Control timed out on `glm-5.4` and local `codex-cli 0.178.0` (CLI `4.9–5.7 ms`, zero secret leaks; full disclosure of failed/timed-out endpoints in [`docs/EVALUATION.md`](./docs/EVALUATION.md)).
+
 ## Quick Start
 
 ```bash
@@ -61,7 +64,7 @@ skillorbit audit --format md --relative-paths
 ## Verification Suites
 
 ```bash
-python -m unittest discover -s tests -v         # 16/16 unit tests
+python -m unittest discover -s tests -v         # 28/28 unit tests
 python benchmarks/run_boundary_tests.py         # 6/6 boundary tests
 python benchmarks/eval_runner.py                # Re-run serial A/B eval (requires bohr CLI)
 ```

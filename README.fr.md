@@ -18,6 +18,7 @@ CLI universelle sans dépendance pour la gouvernance **Skill, Rule & MCP** multi
 | **Références relatives cassées et dérive lockfile** | La réorganisation casse les liens `../*-shared` ; les mises à jour recréent des dossiers isolés. | Valide les références relatives et détecte les dérives du lockfile en quelques millisecondes. |
 | **Audits LLM seuls coûteux et risqués** | Injecter tout l'arbre de fichiers consomme des milliers de tokens, rate des pièges profonds et peut exposer des clés API. | JSON compact et expurgé réduisant les tokens jusqu'à **-76,4 %** (T1) avec **0 fuite de secret**. |
 | **Friction de revue multi-agents** | Un agent modifie la config sans trace vérifiable pour un second agent relecteur. | `skillorbit handoff` génère un rapport `READY_FOR_REVIEW` sans secret avec SHA-256 et commande de rollback. |
+| **`HANDOFF.md` géant & dérive des règles (`v0.5.1`)** | Les journaux partagés de 1 600+ lignes saturent les tokens et provoquent des timeouts ; `AGENTS.md`/`CLAUDE.md` divergent. | `audit --workspace` détecte gonflement/dérive/risque worktree cloud ; `handoff split` crée tableau de bord + fichiers par projet + archive octet pour octet (`32.5 ms`). |
 
 ## Résultats mesurés (`v0.5.0`, suite Bohrium A/B en 6 tâches, `chenkun/gpt-5-nano`)
 
@@ -35,6 +36,8 @@ CLI universelle sans dépendance pour la gouvernance **Skill, Rule & MCP** multi
 
 Les 3 modèles ont atteint `7/7` sur la tâche 4 (410 fichiers, contre `6/7` en contrôle) et `4/4` sur la tâche 6 (`handoff`, contre `2/4` en contrôle), sans aucune fuite de secret.
 
+> **`v0.5.1` Task 7 (`HANDOFF.md` 1 660 lignes + dérive + OneDrive worktree) :** **`-80.7%`** tokens sur `deepseek-v4.1-flash-1214` (`6/6 → 6/6`), **`-74.3%`** tokens et `5/6 → 6/6` sur `deepseek-v4-pro-0813` ; `glm-5.4` et `codex-cli 0.178.0` ont réussi `6/6` en traitement là où le contrôle a expiré (CLI `4.9–5.7 ms`, 0 fuite ; détails dans [`docs/EVALUATION.md`](./docs/EVALUATION.md)).
+
 ## Démarrage rapide
 
 ```bash
@@ -48,7 +51,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## Suites de vérification
 
 ```bash
-python -m unittest discover -s tests -v         # 16/16 tests unitaires
+python -m unittest discover -s tests -v         # 28/28 tests unitaires
 python benchmarks/run_boundary_tests.py         # 6/6 tests aux limites
 python benchmarks/eval_runner.py                # Relancer l'évaluation A/B sérielle (requiert bohr CLI)
 ```

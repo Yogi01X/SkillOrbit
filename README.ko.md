@@ -18,6 +18,7 @@
 | **상대 경로 깨짐 및 lockfile 드리프트** | 정리 후 `../*-shared` 참조가 끊기거나 업데이트 후 개별 폴더가 재생성됨. | 밀리초 단위로 상대 참조와 lockfile 드리프트를 점검. |
 | **LLM 단독 진단의 비용 및 유출 위험** | 파일 목록을 LLM에 그대로 넘기면 토큰이 크게 들고 API 키가 노출될 수 있음. | 비밀값 자동 마스킹 + 압축 JSON으로 최대 **-76.4%**(T1) 절감, **유출 0건**. |
 | **에이전트 간 리뷰 마찰** | 변경 내역과 복원 기준이 없어 다른 에이전트가 독립 검증하기 어려움. | `skillorbit handoff`로 비밀값 없는 `READY_FOR_REVIEW` 인계 문서와 롤백 명령 생성. |
+| **거대 `HANDOFF.md` 및 규칙 드리프트 (`v0.5.1`)** | 1,600줄+ 공유 로그가 토큰 낭비/타임아웃을 유발하고 `AGENTS.md`/`CLAUDE.md`가 어긋남. | `audit --workspace`로 비대화·드리프트·클라우드 동기화 worktree 위험을 탐지하고 `handoff split`으로 대시보드 + 프로젝트별 + 바이트 일치 아카이브로 분할 (`32.5 ms`). |
 
 ## 실측 결과 (`v0.5.0`, Bohrium 6개 태스크 A/B 평가, `chenkun/gpt-5-nano`)
 
@@ -35,6 +36,8 @@
 
 3개 모델 모두 **Task 4(410개 파일)** 대조군에서 `zeta-plot`을 놓쳤지만(`6/7`), 실험군은 모두 **`7/7`** 달성. **Task 6(`handoff`)** 역시 전 모델 `2/4 → 4/4`, 비밀값 유출 0건.
 
+> **`v0.5.1` Task 7 (1,660줄 `HANDOFF.md` + 규칙 드리프트 + OneDrive worktree):** `deepseek-v4.1-flash-1214` **`-80.7%` 토큰** (`6/6 → 6/6`), `deepseek-v4-pro-0813` **`-74.3%` 토큰 / `5/6 → 6/6`**; `glm-5.4` 및 로컬 `codex-cli 0.178.0`은 대조군 타임아웃, 실험군 **`6/6`** 완료 (CLI `4.9–5.7 ms`, 유출 0건; 전체 내역은 [`docs/EVALUATION.md`](./docs/EVALUATION.md)).
+
 ## 빠른 시작
 
 ```bash
@@ -48,7 +51,7 @@ python -m skillorbit.cli handoff --relative-paths
 ## 검증 테스트
 
 ```bash
-python -m unittest discover -s tests -v         # 16/16 단위 테스트
+python -m unittest discover -s tests -v         # 28/28 단위 테스트
 python benchmarks/run_boundary_tests.py         # 6/6 경계 테스트
 python benchmarks/eval_runner.py                # 격리 순차 A/B 평가 재실행 (bohr CLI 필요)
 ```

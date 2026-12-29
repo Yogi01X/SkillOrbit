@@ -1,4 +1,4 @@
-# Submission Summary（提交说明 — `SkillOrbit v0.5.0`）
+# Submission Summary（提交说明 — `SkillOrbit v0.5.1`）
 
 - **GitHub 仓库：** https://github.com/Yogi01X/SkillOrbit
 - **在线主页：** https://yogi01x.github.io/SkillOrbit/
@@ -14,6 +14,7 @@
 - `task4_scale_400_audit`（410 文件规模，7 项深埋陷阱）
 - `task5_corrupt_and_unicode_audit`（损坏 JSON/TOML、无效 UTF-8、大小写重名与冷插件，5 项检查）
 - `task6_handoff_review`（跨智能体 `handoff` 验收单核查，4 项检查）
+- `task7_workspace_handoff_audit`（`v0.5.1` 多项目巨型 `HANDOFF.md` 1,660 行 + 规则漂移 + OneDrive worktree 风险 + 隐藏密钥陷阱，6 项检查）
 
 ## 2. 好作品
 
@@ -32,7 +33,12 @@
 
 - **单任务最大 Token 降幅**（`gpt-5-nano` T1）：`9,548 → 2,249`（**-76.4%**），且对照组泄露合成密钥，实验组 **0 泄密**。
 - **诚实遗憾**：`gpt-5-nano` T3 耗时高于对照（`13.1s` vs `6.6s`，但 Token `987` vs `1,560`）；`kimi-k3.2-flash` T3 Token 略高（`483` vs `420`，仍保持 `CLEAN`），且 T5 对照/实验均为 `4/5`。
-- **测试套件**：单元测试 **`16/16`**、边界测试 **`6/6`**、3× 重复性字节级完全一致。
+- `v0.5.1` 新增 `audit --workspace`（文档膨胀、规则漂移、同步盘 worktree 风险）与 `handoff split`（轻量总看板 + 分项目文件 + 逐字节归档 + `rollback` 保护）。
+- **测试套件**：单元测试 **`28/28`**（16 核心 + 12 工作区）、边界测试 **`6/6`**、3× 重复性字节级完全一致。
+- **`T7` 实测亮点**（[`benchmarks/results/eval_t7_12models.json`](./benchmarks/results/eval_t7_12models.json)）：
+  - `deepseek-v4.1-flash-1214`（轻量）：`6/6 → 6/6`，Token **`36,806 → 7,121`（-80.7%）**；
+  - `deepseek-v4-pro-0813`（旗舰）：`5/6 → 6/6`，Token **`38,609 → 9,930`（-74.3%）**，耗时 **`48.3s → 41.2s`（-14.7%）**；
+  - `glm-5.4` 与本机旗舰 `codex-cli 0.178.0`：Control 组超时，Treatment 组均一次 **`6/6`**（CLI `4.9–5.7 ms`，确定性拆分+归档+回滚 **`32.5 ms`**，**0 泄密**）。
 
 ## 4. 授权与隐私
 

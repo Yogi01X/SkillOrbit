@@ -20,9 +20,10 @@ Audit (read-only) -> Plan (read-only) -> Pack / Dedupe (--apply) -> Handoff (REA
 ## Quick Commands (Python 3.11+, Zero External Dependencies)
 
 ```bash
-# 1. Read-only health check (Core / Hot / Warm / Cold)
+# 1. Read-only health check (Core / Hot / Warm / Cold + optional workspace governance)
 python -m skillorbit.cli audit --format text
 python -m skillorbit.cli audit --format json --compact --relative-paths
+python -m skillorbit.cli audit --workspace . --format json --compact --relative-paths
 
 # 2. Non-destructive optimization plan
 python -m skillorbit.cli plan --format text
@@ -38,6 +39,10 @@ python -m skillorbit.cli dedupe --apply
 # 5. Generate cross-agent READY_FOR_REVIEW handoff for a second agent (Codex / Claude Code)
 python -m skillorbit.cli handoff --relative-paths
 
+# 5b. Split a monolithic HANDOFF.md into dashboard + per-project files + byte-exact archive
+python -m skillorbit.cli handoff split --workspace .
+python -m skillorbit.cli handoff split --workspace . --apply
+
 # 6. Verify SHA-256 checksums and restore any backup snapshot
 python -m skillorbit.cli rollback <backup-dir>
 python -m skillorbit.cli rollback <backup-dir> --apply
@@ -48,7 +53,8 @@ python -m skillorbit.cli rollback <backup-dir> --apply
 - **Read-only / Dry-run by default:** `audit`, `plan`, and `handoff` never modify files; `pack`, `dedupe`, and `rollback` require `--apply`.
 - **Pre-flight conflict protection (`pack`):** Refuses to delete existing Warm library targets or overwrite existing routers, listing all conflicts before any write or backup.
 - **Full-directory deduplication (`dedupe`):** Compares complete directory contents (files, symlinks, subdirectories), not just `SKILL.md`; divergent copies are skipped and preserved.
-- **Verified rollback protection (`rollback`):** Validates manifest path boundaries, detects post-operation user modifications or extra files in created/moved/original paths, and refuses destructive overwrites.
+- **Verified rollback protection (`rollback`):** Validates manifest path boundaries (both Home and Workspace scopes), detects post-operation user modifications or extra files in created/moved/original paths, and refuses destructive overwrites.
+- **Workspace context protection (`audit --workspace` / `handoff split`):** Flags bloated `HANDOFF.md`/rule files (heuristic `~4 chars/token` estimate), `AGENTS.md ↔ CLAUDE.md` drift (zero body text emitted), and cloud-sync worktree risk; `handoff split` creates a SHA-256-verified byte-exact archive before rewriting the dashboard.
 - **Atomic backups:** Every `--apply` saves a timestamped SHA-256 manifest under `<home>/.agents/backups/skillorbit-YYYYMMDD-HHMMSS/`.
 - **Secret redaction:** MCP allowlist parsing redacts `api_key`, `token`, `secret`, `cookie`, `auth`, `password`, and sensitive URL query strings.
 - **No private IDE mutation:** Reads `plugins.<name>.enabled` from `~/.gemini/config/config.json` read-only and never modifies IDE state.
