@@ -61,6 +61,14 @@ def render_audit(report: dict[str, Any], fmt: str = "text", compact: bool = Fals
             f"- Broken library `../*-shared` refs: **{len(iss['broken_library_refs'])}**",
             f"- Lockfile drift (standalone re-appeared): **{len(iss['lockfile_drift'])}**",
         ]
+        if "workspace_doc_bloat" in iss:
+            lines.extend(
+                [
+                    f"- Workspace doc bloat: **{len(iss['workspace_doc_bloat'])}**",
+                    f"- Entry rule drift (`AGENTS.md` ↔ `CLAUDE.md`): **{len(iss['entry_rule_drift'])}**",
+                    f"- Cloud-sync worktree risk: **{len(iss['cloud_sync_worktree_risk'])}**",
+                ]
+            )
         return "\n".join(lines)
 
     status = f"OVERFLOW (+{ks['overflow_by']})" if ks["overflow"] else "OK"
@@ -80,6 +88,14 @@ def render_audit(report: dict[str, Any], fmt: str = "text", compact: bool = Fals
         f"  Broken library refs     : {len(iss['broken_library_refs'])}",
         f"  Lockfile drift          : {len(iss['lockfile_drift'])}",
     ]
+    if "workspace_doc_bloat" in iss:
+        lines.extend(
+            [
+                f"  Workspace doc bloat     : {len(iss['workspace_doc_bloat'])}",
+                f"  Entry rule drift        : {len(iss['entry_rule_drift'])}",
+                f"  Cloud-sync worktree risk: {len(iss['cloud_sync_worktree_risk'])}",
+            ]
+        )
     if iss["divergent_skills"]:
         lines.append("\n[Divergent same-name skills]")
         for d in iss["divergent_skills"]:

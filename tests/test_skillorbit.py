@@ -13,7 +13,7 @@ from skillorbit.cli import main as cli_main
 from skillorbit.handoff import generate_handoff
 from skillorbit.reporters import render_audit
 from skillorbit.router_gen import dedupe_skills, pack_group
-from skillorbit.scanner import sha256_file
+from skillorbit.scanner import real_path, sha256_file
 
 
 def _write_skill(root: Path, name: str, desc: str = "Sample workflow", body: str = "Body") -> Path:
@@ -425,7 +425,10 @@ class TestSkillManager(unittest.TestCase):
             self.assertEqual(rb_dry["conflicts"], [])
             self.assertTrue(any("demo-suite" in p for p in rb_dry["would_delete"]))
             self.assertTrue(any("demo-1" in p for p in rb_dry["would_delete"]))
-            self.assertEqual(rb_dry["would_restore"], [str(agents / "demo-1")])
+            self.assertEqual(
+                [real_path(Path(p)) for p in rb_dry["would_restore"]],
+                [real_path(agents / "demo-1")],
+            )
             self.assertEqual(rb_dry["would_overwrite"], [])
             self.assertFalse(orig_md.exists())
 

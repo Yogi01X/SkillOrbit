@@ -11,6 +11,7 @@ from typing import Any
 from . import __version__
 from .models import AuditReport, McpRecord, PlanAction, PluginSummary, RuleRecord, SkillRecord
 from .scanner import format_path, real_path, scan_home
+from .workspace import scan_workspace
 
 SHARED_REF_RE = re.compile(r"(?:\.\./)+([a-zA-Z0-9._-]+-shared/[A-Za-z0-9_.\-/]+)")
 
@@ -66,7 +67,15 @@ def _check_mcp_issues(mcps: list[McpRecord]) -> tuple[dict[str, list[str]], list
     return dups, broken
 
 
-def analyze(home: Path, k_cap: int = 50, relative_paths: bool = False) -> dict[str, Any]:
+def analyze(
+    home: Path,
+    k_cap: int = 50,
+    relative_paths: bool = False,
+    workspace: Path | None = None,
+    handoff_line_cap: int = 300,
+    handoff_token_cap: int = 8000,
+    rule_line_cap: int = 250,
+) -> dict[str, Any]:
     """Run read-only scan and classify findings into Bohr shells (Nucleus / K / L / M)."""
     raw = scan_home(home, relative_paths=relative_paths)
     skills: list[SkillRecord] = raw["skills"]
@@ -156,6 +165,18 @@ def analyze(home: Path, k_cap: int = 50, relative_paths: bool = False) -> dict[s
         "broken_library_refs": broken_lib_refs,
         "lockfile_drift": lock_drift,
     }
+
+    if workspace is not None:
+        ws_scan = scan_workspace(
+            workspace,
+            handoff_line_cap=handoff_line_cap,
+            handoff_token_cap=handoff_token_cap,
+            rule_line_cap=rule_line_cap,
+            relative_paths=relative_paths,
+        )
+        issues["workspace_doc_bloat"] = ws_scan["workspace_doc_bloat"]
+        issues["entry_rule_drift"] = ws_scan["entry_rule_drift"]
+        issues["cloud_sync_worktree_risk"] = ws_scan["cloud_sync_worktree_risk"]
 
     report = AuditReport(
         version=__version__,

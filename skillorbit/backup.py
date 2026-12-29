@@ -60,6 +60,20 @@ def _allowed_target_roots(resolved_home: Path) -> list[Path]:
     ]
 
 
+def _is_allowed_workspace_target(path: Path, resolved_ws: Path) -> bool:
+    rp = _resolve_no_escape(path)
+    if not _is_strict_subpath(rp, resolved_ws):
+        return False
+    rel_parts = rp.relative_to(_resolve_no_escape(resolved_ws)).parts
+    if any(part.lower() == ".git" for part in rel_parts):
+        return False
+    return True
+
+
+def _is_allowed_workspace_parent_dir(path: Path, resolved_ws: Path) -> bool:
+    return _is_allowed_workspace_target(path, resolved_ws)
+
+
 def _is_allowed_target(path: Path, resolved_home: Path) -> bool:
     return any(_is_strict_subpath(path, root) for root in _allowed_target_roots(resolved_home))
 
@@ -160,11 +174,40 @@ def rollback_backup(backup_dir: Path, dry_run: bool = True) -> dict[str, Any]:
 
     resolved_home = _resolve_no_escape(Path(raw_home))
     backup_files_root = resolved_backup_dir / "files"
+    scope = manifest.get("scope", "home")
+    resolved_ws: Path | None = None
+    if scope == "workspace":
+        raw_ws = manifest.get("workspace")
+        if not raw_ws or not isinstance(raw_ws, str):
+            return {
+                "ok": False,
+                "dry_run": dry_run,
+                "backup_dir": str(backup_dir),
+                "errors": ["Workspace manifest missing valid 'workspace' path."],
+                "conflicts": [],
+                "would_delete": [],
+                "would_restore": [],
+                "would_overwrite": [],
+                "restored": [],
+                "removed_created": [],
+            }
+        resolved_ws = _resolve_no_escape(Path(raw_ws))
+
+    def _target_ok(p: Path) -> bool:
+        if scope == "workspace" and resolved_ws is not None:
+            return _is_allowed_workspace_target(p, resolved_ws)
+        return _is_allowed_target(p, resolved_home)
+
+    def _parent_ok(p: Path) -> bool:
+        if scope == "workspace" and resolved_ws is not None:
+            return _is_allowed_workspace_parent_dir(p, resolved_ws)
+        return _is_allowed_parent_dir(p, resolved_home)
 
     entries = manifest.get("entries", [])
     created_paths = manifest.get("created_paths", [])
     created_files: dict[str, str] = manifest.get("created_files") or {}
     created_parent_dirs = manifest.get("created_parent_dirs", [])
+    modified_files: dict[str, str] = manifest.get("modified_files") or {}
     moved_items = manifest.get("moved_items")
     moved_to = manifest.get("moved_to", [])
 
@@ -172,31 +215,35 @@ def rollback_backup(backup_dir: Path, dry_run: bool = True) -> dict[str, Any]:
     for entry in entries:
         orig_p = Path(entry.get("original_path", ""))
         bp = Path(entry.get("backup_path", ""))
-        if not entry.get("original_path") or not _is_allowed_target(orig_p, resolved_home):
+        if not entry.get("original_path") or not _target_ok(orig_p):
             errors.append(f"Out-of-bounds original_path in manifest: {orig_p}")
         if not entry.get("backup_path") or not _is_strict_subpath(bp, backup_files_root):
             errors.append(f"Out-of-bounds backup_path in manifest: {bp}")
 
     for cp_str in created_paths:
-        if not _is_allowed_target(Path(cp_str), resolved_home):
+        if not _target_ok(Path(cp_str)):
             errors.append(f"Out-of-bounds created_path in manifest: {cp_str}")
 
     for cf_str in created_files:
-        if not _is_allowed_target(Path(cf_str), resolved_home):
+        if not _target_ok(Path(cf_str)):
             errors.append(f"Out-of-bounds created_file in manifest: {cf_str}")
 
+    for mf_str in modified_files:
+        if not _target_ok(Path(mf_str)):
+            errors.append(f"Out-of-bounds modified_file in manifest: {mf_str}")
+
     for pd_str in created_parent_dirs:
-        if not _is_allowed_parent_dir(Path(pd_str), resolved_home):
+        if not _parent_ok(Path(pd_str)):
             errors.append(f"Out-of-bounds created_parent_dir in manifest: {pd_str}")
 
     if moved_items is not None:
         for item in moved_items:
             mp_str = item.get("moved_to", "")
-            if not mp_str or not _is_allowed_target(Path(mp_str), resolved_home):
+            if not mp_str or not _target_ok(Path(mp_str)):
                 errors.append(f"Out-of-bounds moved_items.moved_to in manifest: {mp_str}")
     else:
         for mp_str in moved_to:
-            if not _is_allowed_target(Path(mp_str), resolved_home):
+            if not _target_ok(Path(mp_str)):
                 errors.append(f"Out-of-bounds moved_to in manifest: {mp_str}")
 
     if errors:
@@ -327,6 +374,8 @@ def rollback_backup(backup_dir: Path, dry_run: bool = True) -> dict[str, Any]:
                     would_delete.append(str(mp))
                     verified_moved_to_delete.append(mp)
 
+    modified_files_resolved = {str(_resolve_no_escape(Path(k))): v for k, v in modified_files.items()}
+
     for entry in entries:
         dst = Path(entry["original_path"])
         would_restore.append(str(dst))
@@ -343,7 +392,9 @@ def rollback_backup(backup_dir: Path, dry_run: bool = True) -> dict[str, Any]:
                         }
                     )
             else:
-                if dst.is_file() and sha256_file(dst) == entry["sha256"]:
+                expected_mod = modified_files_resolved.get(str(_resolve_no_escape(dst)))
+                cur_hash = sha256_file(dst) if dst.is_file() else ""
+                if dst.is_file() and (cur_hash == entry["sha256"] or (expected_mod is not None and cur_hash == expected_mod)):
                     would_overwrite.append(str(dst))
                 else:
                     conflicts.append(

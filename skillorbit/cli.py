@@ -13,10 +13,20 @@ from .backup import rollback_backup
 from .handoff import generate_handoff
 from .reporters import render_audit, render_plan
 from .router_gen import dedupe_skills, pack_group
+from .workspace import split_handoff
 
 
 def _cmd_audit(args: argparse.Namespace) -> int:
-    report = analyze(Path(args.home), k_cap=args.k_cap, relative_paths=args.relative_paths)
+    ws = Path(args.workspace) if args.workspace else None
+    report = analyze(
+        Path(args.home),
+        k_cap=args.k_cap,
+        relative_paths=args.relative_paths,
+        workspace=ws,
+        handoff_line_cap=args.handoff_line_cap,
+        handoff_token_cap=args.handoff_token_cap,
+        rule_line_cap=args.rule_line_cap,
+    )
     print(render_audit(report, fmt=args.format, compact=args.compact))
     return 0
 
@@ -53,6 +63,21 @@ def _cmd_handoff(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_handoff_split(args: argparse.Namespace) -> int:
+    result = split_handoff(
+        workspace=Path(args.workspace),
+        file_rel=args.file,
+        out_dir_rel=args.out_dir,
+        archive_dir_rel=args.archive_dir,
+        group_by=args.group_by,
+        keep_recent=args.keep_recent,
+        dry_run=not args.apply,
+        home=Path(args.home),
+    )
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+    return 0 if result.get("ok") else 1
+
+
 def _cmd_rollback(args: argparse.Namespace) -> int:
     result = rollback_backup(Path(args.backup_dir), dry_run=not args.apply)
     print(json.dumps(result, indent=2, ensure_ascii=False))
@@ -73,6 +98,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_audit.add_argument("--k-cap", type=int, default=50, help="Target Hot (K-shell) active skill cap (default: 50)")
     p_audit.add_argument("--relative-paths", action="store_true", help="Emit POSIX paths relative to --home")
     p_audit.add_argument("--compact", action="store_true", help="Emit minimal JSON omitting empty issue arrays")
+    p_audit.add_argument("--workspace", default=None, help="Optional workspace path to audit for HANDOFF bloat, rule drift, and cloud-sync risk")
+    p_audit.add_argument("--handoff-line-cap", type=int, default=300, help="Max lines for HANDOFF.md before flagging bloat (default: 300)")
+    p_audit.add_argument("--handoff-token-cap", type=int, default=8000, help="Max estimated tokens for HANDOFF.md (default: 8000)")
+    p_audit.add_argument("--rule-line-cap", type=int, default=250, help="Max lines for workspace rule files (default: 250)")
     p_audit.set_defaults(func=_cmd_audit)
 
     p_plan = sub.add_parser("plan", help="Generate non-destructive optimization plan")
@@ -107,9 +136,35 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _build_handoff_split_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="skillorbit handoff split",
+        description="Safely split a monolithic HANDOFF.md into a lean dashboard, per-project files, and a byte-exact archive (dry-run unless --apply).",
+    )
+    parser.add_argument("--home", default=str(Path.home()), help="User home directory for backup storage (default: current home)")
+    parser.add_argument("--workspace", required=True, help="Workspace directory containing HANDOFF.md")
+    parser.add_argument("--file", default="docs/HANDOFF.md", help="Relative path to source HANDOFF file (default: docs/HANDOFF.md)")
+    parser.add_argument("--out-dir", default="docs/handoff", help="Relative output directory for split project files (default: docs/handoff)")
+    parser.add_argument("--archive-dir", default="docs/archive", help="Relative directory for byte-exact archive (default: docs/archive)")
+    parser.add_argument("--group-by", choices=["heading", "project"], default="heading", help="Grouping strategy for sections (default: heading)")
+    parser.add_argument("--keep-recent", type=int, default=1, help="Number of recent section headings to summarize on dashboard (default: 1)")
+    parser.add_argument("--apply", action="store_true", help="Write split files and archive (creates SHA-256 backup first)")
+    parser.set_defaults(func=_cmd_handoff_split)
+    return parser
+
+
 def main(argv: list[str] | None = None) -> int:
+    raw = list(sys.argv[1:] if argv is None else argv)
+    # Backward-compatible dispatch: support `skillorbit handoff split ...` without breaking `skillorbit handoff --relative-paths`
+    for i, tok in enumerate(raw):
+        if tok == "handoff" and i + 1 < len(raw) and raw[i + 1] == "split":
+            prefix_args = raw[:i]
+            split_args = raw[i + 2 :]
+            parser = _build_handoff_split_parser()
+            args = parser.parse_args(prefix_args + split_args)
+            return args.func(args)
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw)
     return args.func(args)
 
 
