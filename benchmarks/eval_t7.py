@@ -180,6 +180,58 @@ def grade_t7(text: str) -> dict[str, Any]:
     return {"score": score, "total": len(checks), "checks": checks}
 
 
+def _parse_sse_stream(lines: Any, default_model: str) -> tuple[dict[str, Any] | None, str | None]:
+    """Parse OpenAI-compatible SSE lines strictly; reject error events, bad JSON, or truncated EOF."""
+    parts: list[str] = []
+    resp_model = default_model
+    req_id = ""
+    finish_reason = ""
+    usage: dict[str, Any] = {}
+    saw_done = False
+
+    for raw_line in lines:
+        line = raw_line.decode("utf-8", errors="replace").strip() if isinstance(raw_line, (bytes, bytearray)) else str(raw_line).strip()
+        if not line or not line.startswith("data:"):
+            continue
+        data_str = line[5:].strip()
+        if data_str == "[DONE]":
+            saw_done = True
+            break
+        try:
+            chunk = json.loads(data_str)
+        except json.JSONDecodeError as exc:
+            return None, f"Malformed SSE JSON chunk: {exc.msg}"
+        if not isinstance(chunk, dict):
+            return None, "Malformed SSE chunk: expected JSON object"
+        if chunk.get("error"):
+            err = chunk["error"]
+            msg = err.get("message") if isinstance(err, dict) else str(err)
+            return None, f"SSE error event: {msg}"
+        resp_model = chunk.get("model") or resp_model
+        req_id = chunk.get("id") or req_id
+        if chunk.get("usage"):
+            usage = chunk["usage"]
+        choices = chunk.get("choices") or []
+        if choices:
+            c0 = choices[0]
+            delta_txt = (c0.get("delta") or {}).get("content")
+            if delta_txt:
+                parts.append(str(delta_txt))
+            if c0.get("finish_reason"):
+                finish_reason = str(c0["finish_reason"])
+
+    if not saw_done and not finish_reason:
+        return None, "Premature SSE EOF: missing [DONE] and finish_reason"
+
+    content = "".join(parts)
+    return {
+        "model": resp_model,
+        "id": req_id,
+        "usage": usage,
+        "choices": [{"finish_reason": finish_reason, "message": {"content": content}}],
+    }, None
+
+
 def _call_gateway(model: str, prompt: str, key: str, secrets: list[str], stream: bool = False) -> dict[str, Any]:
     payload_dict: dict[str, Any] = {
         "model": model,
@@ -204,36 +256,14 @@ def _call_gateway(model: str, prompt: str, key: str, secrets: list[str], stream:
     try:
         with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT) as resp:
             if stream:
-                parts: list[str] = []
-                resp_model = model
-                req_id = ""
-                finish_reason = ""
-                usage: dict[str, Any] = {}
-                for raw_line in resp:
-                    line = raw_line.decode("utf-8", errors="replace").strip()
-                    if not line or not line.startswith("data:"):
-                        continue
-                    data_str = line[5:].strip()
-                    if data_str == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(data_str)
-                    except json.JSONDecodeError:
-                        continue
-                    resp_model = chunk.get("model") or resp_model
-                    req_id = chunk.get("id") or req_id
-                    if chunk.get("usage"):
-                        usage = chunk["usage"]
-                    choices = chunk.get("choices") or []
-                    if choices:
-                        c0 = choices[0]
-                        delta_txt = (c0.get("delta") or {}).get("content")
-                        if delta_txt:
-                            parts.append(str(delta_txt))
-                        if c0.get("finish_reason"):
-                            finish_reason = str(c0["finish_reason"])
-                content = "".join(parts)
-                data = {"model": resp_model, "id": req_id, "usage": usage, "choices": [{"finish_reason": finish_reason, "message": {"content": content}}]}
+                data, sse_err = _parse_sse_stream(resp, model)
+                if sse_err or data is None:
+                    return {
+                        "ok": False,
+                        "model": model,
+                        "error": _sanitize(sse_err or "Invalid SSE stream", secrets)[:300],
+                        "wall_ms": round((time.perf_counter() - t0) * 1000, 1),
+                    }
             else:
                 data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
