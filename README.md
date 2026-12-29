@@ -1,5 +1,9 @@
 # SkillOrbit
 
+[![CI](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml/badge.svg)](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yogi01X/SkillOrbit?color=16a34a)](https://github.com/Yogi01X/SkillOrbit/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 Universal, zero-dependency cross-agent **Skill, Rule & MCP** governance CLI: **Audit → Plan → Pack (`1 → N` routers) → Dedupe → Cross-Agent Handoff → SHA-256 Rollback**. Works across **Antigravity, Codex CLI, Claude Code, Gemini CLI (`~/.gemini/skills/`), and DSH**.
 
 **[English](./README.md)** · [简体中文](./README.zh-CN.md) · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Français](./README.fr.md)
@@ -55,6 +59,10 @@ python -m skillorbit.cli audit --format text
 python -m skillorbit.cli audit --format json --compact --relative-paths
 python -m skillorbit.cli plan --format text
 python -m skillorbit.cli handoff --relative-paths
+
+# Or run / install in one command (zero external dependencies)
+uvx --from git+https://github.com/Yogi01X/SkillOrbit.git skillorbit audit --format text
+pip install git+https://github.com/Yogi01X/SkillOrbit.git
 
 # Or install editable as `skillorbit` (alias: `skillmgr`)
 pip install -e .

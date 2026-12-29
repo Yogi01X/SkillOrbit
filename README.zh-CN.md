@@ -1,5 +1,9 @@
 # SkillOrbit
 
+[![CI](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml/badge.svg)](https://github.com/Yogi01X/SkillOrbit/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/Yogi01X/SkillOrbit?color=16a34a)](https://github.com/Yogi01X/SkillOrbit/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 普适、易用、零依赖的跨智能体 **Skill / Rule / MCP 治理工具**：**`Audit（体检）→ Plan（规划）→ Pack（1→N 收纳）→ Dedupe（去重）→ Handoff（双 Agent 验收交接）→ Rollback（SHA-256 回滚）`**。适用于 **Antigravity / Codex CLI / Claude Code / Gemini CLI（`~/.gemini/skills/`）/ DSH**，支持 **`audit --strict`** CI / pre-commit 退出码门禁。
 
 [English](./README.md) · **[简体中文](./README.zh-CN.md)** · [日本語](./README.ja.md) · [한국어](./README.ko.md) · [Français](./README.fr.md)
@@ -50,6 +54,11 @@
 ## 快速开始
 
 ```bash
+# 或一行命令直接运行 / 安装（零第三方依赖）
+uvx --from git+https://github.com/Yogi01X/SkillOrbit.git skillorbit audit --format text
+pip install git+https://github.com/Yogi01X/SkillOrbit.git
+
+# 源码运行
 python -m skillorbit.cli audit --format text
 python -m skillorbit.cli audit --format json --compact --relative-paths
 python -m skillorbit.cli plan --format text
