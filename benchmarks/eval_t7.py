@@ -484,7 +484,10 @@ def main() -> int:
     out_path = ROOT / "benchmarks" / "results" / "eval_t7_12models.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    if args.retry_timeouts and out_path.is_file():
+    if args.retry_timeouts:
+        if not out_path.is_file():
+            print(f"ERROR: --retry-timeouts requires existing results file: {out_path}", file=sys.stderr)
+            return 1
         payload = json.loads(out_path.read_text(encoding="utf-8"))
         for entry in payload.get("api_models", []):
             if entry.get("backend") != "gateway":
